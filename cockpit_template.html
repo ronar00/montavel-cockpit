@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montavel AG · Portfolio cockpit</title>
+<meta name="claude:search" content="Portfolio cockpit of the real estate company Montavel AG, a student project at the University of St. Gallen. Page one says whether the office building and the six holiday chalets are on track for their goals. From there you open a building and a single unit, see it in an interactive 3D view and floor plan, and read where each number comes from. A real estate dashboard in navy, grey and orange on white.">
+<style>
+  /* colours: navy = let or booked, hatched grey = notice given, orange = empty or free */
+  :root { --navy:#14213D; --grey:#C9D3E2; --orange:#D9822B; --ink:#1d2433; --mute:#5E6B7D; --line:#e3e7ee; --soft:#f4f6f9; --amber:#8a5a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.45 "Source Sans 3","Source Sans Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+  .page { max-width:1240px; margin:0 auto; padding:26px 28px 60px; }
+  /* type: h1 page title 30 · h2 the one statement of a view 24 · h3 section 17 · text 15 · small 12.5 */
+  h1 { font-size:30px; margin:0 0 2px; letter-spacing:-.01em; }
+  h2 { font-size:24px; line-height:1.25; margin:4px 0 6px; max-width:36em; }
+  h3 { font-size:17px; line-height:1.3; margin:0 0 6px; }
+  .cap, .crumb { color:var(--mute); font-size:13px; margin:0; }
+  .crumb { margin:0 0 8px; }
+  .say { margin:0 0 14px; max-width:74ch; }
+  .src { font-size:12.5px; color:var(--mute); margin:4px 0 0; }
+  .block { margin-top:34px; }
+  nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:16px 0 24px; }
+  nav button { font:inherit; font-weight:600; min-height:40px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  nav button[aria-current=page] { background:var(--navy); border-color:var(--navy); color:#fff; }
+  nav .chev { color:var(--mute); }
+  nav .sep { width:1px; align-self:stretch; background:var(--line); margin:4px 6px; }
+  :focus-visible { outline:2px solid var(--orange); outline-offset:2px; }
+  .view { display:none; } .view.on { display:block; }
+  .grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 34px; }
+  .g32 { grid-template-columns:3fr 2fr; } .g23 { grid-template-columns:2fr 3fr; }
+  svg.chart { width:100%; height:auto; display:block; font:12px system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; }
+  th, td { text-align:left; padding:6px 9px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:var(--soft); font-weight:600; color:var(--mute); font-size:12.5px; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .tw { overflow-x:auto; }
+  .scroll { max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:12px; }
+  tr.go { cursor:pointer; } tr.go:hover td { background:var(--soft); }
+  /* goal table on page one: one row per goal */
+  .goals th, .goals td { padding:11px 9px; vertical-align:middle; }
+  .goals td { font-size:15px; }
+  .goals td.n { font-size:20px; font-weight:600; color:var(--navy); white-space:nowrap; }
+  .goals .sub { display:block; font-size:12.5px; color:var(--mute); }
+  .st { display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; white-space:nowrap; }
+  .st::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--c); }
+  .st.ok { --c:var(--navy); } .st.gap { --c:var(--orange); color:var(--amber); }
+  /* the two buildings */
+  .bcards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
+  .bcard { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .bcard video { width:100%; aspect-ratio:16/9; display:block; background:#0b1220; }      /* whole frame, never cropped */
+  .bcard .body { padding:14px 18px 16px; display:flex; flex-direction:column; gap:10px; }
+  dl.facts { margin:0; display:grid; grid-template-columns:minmax(0,1fr) auto; font-size:14px; }
+  dl.facts dt, dl.facts dd { margin:0; padding:7px 0; border-bottom:1px solid var(--line); }
+  dl.facts dd { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; padding-left:14px; }
+  dl.facts small { display:block; font-weight:400; color:var(--mute); font-size:12.5px; }
+  /* controls */
+  .filters { display:flex; flex-wrap:wrap; gap:14px; margin:0 0 14px; }
+  .filters label { display:grid; gap:3px; font-size:12.5px; color:var(--mute); }
+  select, .btn { font:inherit; min-height:40px; padding:0 12px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); }
+  .btn { cursor:pointer; font-weight:600; display:inline-flex; align-items:center; gap:6px; align-self:flex-start; }
+  .btn.navy { background:var(--navy); border-color:var(--navy); color:#fff; }
+  .linkbtn { font:inherit; background:none; border:0; padding:0; color:var(--navy); font-weight:600; text-decoration:underline; text-underline-offset:2px; cursor:pointer; white-space:nowrap; }
+  .seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:0 0 16px; }
+  .seg button { font:inherit; font-weight:600; min-height:40px; padding:0 16px; border:0; background:#fff; color:var(--ink); cursor:pointer; }
+  .seg button + button { border-left:1px solid var(--line); }
+  .seg button[aria-pressed=true] { background:var(--navy); color:#fff; }
+  details.more { border-top:1px solid var(--line); margin-top:26px; padding-top:12px; }
+  details.more summary { cursor:pointer; font-weight:600; min-height:32px; }
+  details.more[open] summary { margin-bottom:10px; }
+  .warn { background:#fff4e5; color:var(--amber); border-radius:10px; padding:10px 14px; margin:12px 0; }
+  .legend { display:flex; gap:18px; flex-wrap:wrap; font-size:12.5px; margin:6px 0 2px; }
+  .legend span::before { content:""; display:inline-block; width:22px; height:10px; margin-right:6px; vertical-align:middle; background:var(--c); }
+  .legend .hatch::before { background:repeating-linear-gradient(135deg,var(--grey) 0 3px,#6b7280 3px 4px); }
+  .legend .total { color:var(--mute); margin-left:auto; } .legend .total::before { display:none; }
+  /* 3D, videos, blueprint sheets */
+  #viewer { width:100%; height:820px; border:1px solid var(--line); border-radius:12px; background:#f4f3f0; }
+  .media { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; margin:8px 0 0; }
+  .media video, .media img { width:100%; display:block; border-radius:12px; border:1px solid var(--line); background:#000; }
+  .media img { background:#fff; cursor:zoom-in; }
+  .media figure { margin:0; } .media figcaption { font-size:12.5px; color:var(--mute); margin-top:5px; }
+  /* where the data comes from */
+  .flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:10px 0 0; }
+  .flow div { border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .flow b { display:block; } .flow span { font-size:12.5px; color:var(--mute); }
+  .flow .n { display:inline-flex; width:24px; height:24px; border-radius:50%; background:var(--navy); color:#fff; font-weight:600; align-items:center; justify-content:center; margin-bottom:6px; }
+  dialog { border:0; padding:0; max-width:96vw; max-height:94vh; background:transparent; } dialog::backdrop { background:rgba(0,0,0,.75); }
+  dialog img { max-width:96vw; max-height:92vh; display:block; background:#fff; border-radius:10px; }
+  @media (max-width:900px) { .grid2, .g32, .g23, .bcards { grid-template-columns:minmax(0,1fr); } .flow { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:560px) { .page { padding:20px 16px 48px; } .media, .flow { grid-template-columns:minmax(0,1fr); } #viewer { height:560px; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#C9D3E2"/><line x1="0" y1="0" x2="0" y2="6" stroke="#6b7280" stroke-width="1.5"/></pattern></defs></svg>
+<div class="page">
+  <h1>Montavel AG · Portfolio cockpit</h1>
+  <p class="cap" id="cap"></p>
+  <nav aria-label="Views">
+    <button data-v="portfolio">Portfolio</button><span class="chev" aria-hidden="true">›</span><button data-v="building">Building</button><span class="chev" aria-hidden="true">›</span><button data-v="unit">Unit</button>
+    <span class="sep"></span>
+    <button data-v="model">3D and floor plans</button><button data-v="data">Where the data comes from</button>
+  </nav>
+  <section class="view" id="v-portfolio"></section>
+  <section class="view" id="v-building"></section>
+  <section class="view" id="v-unit"></section>
+  <section class="view" id="v-model">
+    <p class="crumb" id="modelCrumb"></p>
+    <h2>Every room in the 3D model is a room in our data</h2>
+    <p class="say">Turn the building, pick a floor and click a room to see its unit, its tenant and its rent. <span id="netNote">The 3D view needs an internet connection.</span></p>
+    <iframe id="viewer" title="Interactive 3D view and floor plans of both buildings"></iframe>
+    <div class="block"><h3>What the buildings look like</h3>
+      <div class="media">
+        <figure><video id="vidOffice" muted loop playsinline controls></video><figcaption>Office building, St. Gallen. The video is AI-generated (Kling) from the shape of our IFC model.</figcaption></figure>
+        <figure><video id="vidChalet" muted loop playsinline controls></video><figcaption>Chalet GS.00.06, Gstaad, 1 of 6. The video is AI-generated (Kling) from the shape of our IFC model.</figcaption></figure>
+      </div></div>
+    <div class="block"><h3>Floor plans with key figures</h3>
+      <div class="media">
+        <figure><img id="bpOffice" alt="Sheet with the floor plans and key figures of the office building in St. Gallen"><figcaption>Office building, St. Gallen. Click to enlarge.</figcaption></figure>
+        <figure><img id="bpChalet" alt="Sheet with the floor plans and key figures of chalet GS.00.06"><figcaption>Chalet GS.00.06, Gstaad. Click to enlarge.</figcaption></figure>
+      </div></div>
+  </section>
+  <section class="view" id="v-data"></section>
+</div>
+<dialog id="zoom"><img id="zoomImg" alt=""></dialog>
+
+<script type="application/json" id="db">{{DB}}</script>
+<script type="application/json" id="assets">{{ASSETS}}</script>
+<script type="application/json" id="viewerDoc">{{VIEWER}}</script>
+<script type="application/json" id="threeLib">{{THREE}}</script>
+<script>
+"use strict";
+// ---------- data: everything below is read from data.xlsx (embedded when this page is built) ----------
+const DB = JSON.parse(document.getElementById("db").textContent);
+const BUILT = "{{BUILT}}", VIEWER_SRC = "{{VIEWER_SRC}}";
+const NAVY = "#14213D", GREY = "#C9D3E2", ORANGE = "#D9822B";
+const $ = id => document.getElementById(id);
+const A = JSON.parse($("assets").textContent);            // pictures and videos
+// the one-file cockpit carries its own copy of the 3D library (three.js, MIT licence), so the 3D view also works offline
+window.__montavelThree = JSON.parse($("threeLib").textContent);
+if (window.__montavelThree) $("netNote").textContent = "";
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const sum = (a, f) => a.reduce((t, x) => t + (f ? f(x) : x), 0);
+const num = (v, d = 0) => Number(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = v => v >= 1e6 ? `CHF ${(v / 1e6).toFixed(2)} m` : `CHF ${num(v)}`;
+const pct = (v, d = 1, sign = false) => `${sign && v > 0 ? "+" : ""}${Number(v).toFixed(d)} %`;
+const date = s => { const d = new Date(s); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; };
+const index = (rows, key) => Object.fromEntries(rows.map(r => [r[key], r]));
+
+const units = DB.unit, rooms = DB.room, lease = DB.lease, booking = DB.booking;
+const K = index(DB.kpi, "kpi"), U = index(units, "unit_key");
+const offices = units.filter(u => u.unit_type === "Büro"), chalets = units.filter(u => u.unit_type === "Chalet");
+const BUILDINGS = { SG: "St. Gallen · office building", GS: `Gstaad · ${chalets.length} chalets` };
+const PLACE = { SG: "St. Gallen", GS: "Gstaad" };
+const goal = K["Office occupancy"].target;
+const goalYear = +/\d{4}/.exec(K["Office occupancy"].note)[0];
+const lastWeek = new Date(booking.map(b => b.week_start).sort().pop());
+const dataTo = new Date(lastWeek.getFullYear(), lastWeek.getMonth() + 1, 0);
+const parkingRent = DB.rent_list.find(r => r.building === "SG" && r.use === "Parking").rent_chf_unit;
+const INV = DB.investment ? index(DB.investment, "building") : null;
+const SEASONS = ["high", "winter", "summer", "shoulder", "low"];
+const floorOf = u => String(u.storey).padStart(2, "0");
+// words shown on the page for values that the data stores in German or in short form
+const TYPE = { "Büro": "Office", "Parkplatz": "Parking bay", "Lager": "Storage room", "Gastronomie": "Restaurant space" };
+const typeName = t => TYPE[t] || t;
+const statusName = s => s === "vacant" ? "empty" : s;
+const noGoalNo = s => String(s || "").replace(/^goal \d+,\s*/, "");     // "goal 2, by 31.12.2027" -> "by 31.12.2027"
+
+// ---------- small building blocks ----------
+const facts = rows => `<dl class="facts">${rows.filter(Boolean).map(([k, v, s]) => `<dt>${esc(k)}</dt><dd>${v}${s ? `<small>${s}</small>` : ""}</dd>`).join("")}</dl>`;
+const status = (cls, text) => `<span class="st ${cls}">${esc(text)}</span>`;
+const linkTo = (attr, text) => `<button class="linkbtn" ${attr}>${esc(text)}</button>`;
+function ticks(max, n = 6) { const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = [1, 2, 2.5, 5, 10].find(m => m * p >= raw) * p; const out = []; for (let v = 0; v <= max * 1.0001; v += m) out.push(+v.toFixed(6)); return out; }
+const HATCH = "";   // the hatch pattern lives once at the top of the page
+const fillOf = c => c === "hatch" ? "url(#hatch)" : c;
+
+// vertical bars; series = [{name, color, values[]}] stacked; opts: ylabel, labels(top values), colors per bar
+function vbars(cats, series, o = {}) {
+  const W = 620, H = o.h || 260, L = 52, R = 10, T = 16, B = 44, w = W - L - R, h = H - T - B;
+  const tot = cats.map((_, i) => sum(series, s => s.values[i])), max = Math.max(...tot) * 1.08 || 1, tk = ticks(max, 5), top = tk[tk.length - 1] < Math.max(...tot) ? max : Math.max(tk[tk.length - 1], Math.max(...tot));
+  const bw = w / cats.length, y = v => T + h - v / top * h;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || "")}">${HATCH}`;
+  for (const t of tk) s += `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" fill="#333">${num(t)}</text><line x1="${L - 3}" x2="${L}" y1="${y(t)}" y2="${y(t)}" stroke="#333"/>`;
+  cats.forEach((c, i) => { let acc = 0;
+    series.forEach(se => { const v = se.values[i]; if (!v) { return; } const col = o.colors ? o.colors[i] : se.color;
+      s += `<rect x="${L + i * bw + bw * .1}" y="${y(acc + v)}" width="${bw * .8}" height="${v / top * h}" fill="${fillOf(col)}"><title>${esc(c)} · ${esc(se.name)}: ${num(v)}</title></rect>`; acc += v; });
+    if (o.labels) s += `<text x="${L + i * bw + bw / 2}" y="${y(acc) - 4}" text-anchor="middle" fill="#333">${num(acc)}</text>`;
+    s += `<text x="${L + i * bw + bw / 2}" y="${T + h + 16}" text-anchor="middle" fill="#333">${esc(c)}</text>`; });
+  s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${T + h}" stroke="#333"/><line x1="${L}" x2="${W - R}" y1="${T + h}" y2="${T + h}" stroke="#333"/>`;
+  if (o.xlabel) s += `<text x="${L + w / 2}" y="${H - 6}" text-anchor="middle" fill="#333">${esc(o.xlabel)}</text>`;
+  if (o.ylabel) s += `<text transform="translate(13 ${T + h / 2}) rotate(-90)" text-anchor="middle" fill="#333">${esc(o.ylabel)}</text>`;
+  return s + "</svg>";
+}
+// horizontal bars, one value each, value label at the end
+function hbars(items, o = {}) {
+  const W = 620, rowH = o.row || 46, L = o.left || 110, R = 90, T = 8, B = 36, H = T + B + rowH * items.length, w = W - L - R;
+  const max = Math.max(...items.map(i => i.v)) * (o.pad || 1.3), tk = ticks(max, 6), x = v => L + v / max * w;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || "")}">`;
+  items.forEach((it, i) => { const yy = T + i * rowH + rowH * .12;
+    s += `<rect x="${L}" y="${yy}" width="${it.v / max * w}" height="${rowH * .76}" fill="${NAVY}"${it.go ? ` class="go" data-go="${esc(it.go)}" style="cursor:pointer"` : ""}><title>${esc(it.label.replace("\n", " "))}: ${esc(it.text)}</title></rect>`;
+    s += `<text x="${x(it.v) + 6}" y="${yy + rowH * .38 + 4}" fill="#333">${esc(it.text)}</text>`;
+    it.label.split("\n").forEach((ln, j, a) => s += `<text x="${L - 8}" y="${yy + rowH * .38 + 4 + (j - (a.length - 1) / 2) * 14}" text-anchor="end" fill="#333">${esc(ln)}</text>`); });
+  const by = T + rowH * items.length;
+  for (const t of tk) if (x(t) <= W - R + 1) s += `<text x="${x(t)}" y="${by + 16}" text-anchor="middle" fill="#333">${o.tick ? o.tick(t) : num(t)}</text><line x1="${x(t)}" x2="${x(t)}" y1="${by}" y2="${by + 3}" stroke="#333"/>`;
+  s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${by}" stroke="#333"/><line x1="${L}" x2="${W - R}" y1="${by}" y2="${by}" stroke="#333"/>`;
+  if (o.xlabel) s += `<text x="${L + w / 2}" y="${H - 4}" text-anchor="middle" fill="#333">${esc(o.xlabel)}</text>`;
+  return s + "</svg>";
+}
+// one row of coloured cells per item: booking calendar
+function calendar(rowsIn, o = {}) {
+  const W = 1160, L = 78, T = 6, cellH = o.cellH || 26, n = rowsIn[0].weeks.length, cw = (W - L - 6) / n, H = T + cellH * rowsIn.length + 22;
+  const col = { booked: NAVY, "owner use": GREY, free: ORANGE };
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || "Booking calendar")}">`;
+  rowsIn.forEach((r, i) => { if (r.label) s += `<text x="${L - 8}" y="${T + i * cellH + cellH / 2 + 4}" text-anchor="end" fill="#333">${esc(r.label)}</text>`;
+    r.weeks.forEach((wk, j) => s += `<rect x="${L + j * cw}" y="${T + i * cellH}" width="${cw + .4}" height="${cellH}" fill="${col[wk.status]}"><title>${esc(r.key)} · week of ${date(wk.week_start)} · ${esc(wk.status)}</title></rect>`); });
+  rowsIn[0].weeks.forEach((wk, j) => { const d = new Date(wk.week_start); if (d.getDate() <= 7) s += `<text x="${L + j * cw + cw / 2}" y="${T + cellH * rowsIn.length + 15}" text-anchor="middle" fill="#333">${d.toLocaleString("en-US", { month: "short" })}</text>`; });
+  return s + "</svg>";
+}
+const table = (heads, rows, o = {}) => `<div class="tw${o.scroll ? " scroll" : ""}"><table><thead><tr>${heads.map(h => `<th${h.n ? ' class="n"' : ""}>${esc(h.t)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr${r.go ? ` class="go" data-go="${esc(r.go)}" tabindex="0"` : ""}>${r.cells.map((c, i) => `<td${heads[i].n ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+
+// ---------- 1 · PORTFOLIO: are we on track? ----------
+function portfolio() {
+  const occ = K["Office occupancy"], gap = K["Gap to occupancy goal"].value, floorOk = K["Premium pricing compliance"], prem = K["Gstaad premium vs comparable resorts"], yieldAll = K["Cash-on-cash yield"];
+  const area = sum(offices, u => u.rentable_area_m2), st = s => sum(offices.filter(u => u.status === s), u => u.rentable_area_m2);
+  const letM = st("let"), noticeM = st("notice given"), vacantM = st("vacant"), reached = occ.value >= goal, when = noGoalNo(occ.note);
+  let h = `<h2>${reached ? `Offices are ${pct(occ.value)} let, so the ${num(goal)} % goal is reached` : `Offices are ${pct(occ.value)} let. The goal is ${num(goal)} % ${esc(when)}.`}</h2>
+    <p class="say">${reached ? "" : `${num(gap)} m² of office space is still to let. `}${floorOk.value >= floorOk.target ? "The chalets kept their price floor in every booked week." : `The chalets kept their price floor in ${pct(floorOk.value, 0)} of the booked weeks.`}</p>`;
+  // the office space as one bar: let, notice given, empty, with the goal as a dashed line
+  const W = 1160, x = v => 2 + v / area * (W - 4), gx = x(goal / 100 * area);
+  h += `<svg class="chart" viewBox="0 0 ${W} 96" role="img" aria-label="Office space: let ${num(letM)} m², notice given ${num(noticeM)} m², empty ${num(vacantM)} m², goal ${num(goal)} %">${HATCH}
+      <rect x="${x(0)}" y="26" width="${x(letM) - x(0)}" height="62" fill="${NAVY}"><title>let ${num(letM)} m²</title></rect>
+      <rect x="${x(letM)}" y="26" width="${x(letM + noticeM) - x(letM)}" height="62" fill="url(#hatch)"><title>let, tenant gave notice ${num(noticeM)} m²</title></rect>
+      <rect x="${x(letM + noticeM)}" y="26" width="${x(area) - x(letM + noticeM)}" height="62" fill="${ORANGE}"><title>empty ${num(vacantM)} m²</title></rect>
+      <line x1="${gx}" x2="${gx}" y1="18" y2="94" stroke="#000" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="${gx - 7}" y="14" text-anchor="end" fill="#000" font-size="13">goal ${num(goal)} % = ${num(goal / 100 * area)} m² let</text></svg>
+    <div class="legend"><span style="--c:${NAVY}">let ${num(letM)} m²</span><span class="hatch">let, but the tenant gave notice ${num(noticeM)} m²</span><span style="--c:${ORANGE}">empty ${num(vacantM)} m²</span><span class="total">all office space ${num(area)} m²</span></div>`;
+
+  // one row per goal
+  const comps = [...new Set(DB.market_price.filter(r => r.comparable && r.resort !== "Gstaad").map(r => r.resort))];
+  const rows = [], hit = "target reached";                  // a KPI without a target in the data gets no row
+  if (yieldAll.target != null) rows.push([`Cash-on-cash yield<span class="sub">Our steering KPI: rent minus owner costs, divided by the purchase price</span>`, pct(yieldAll.value, 2), pct(yieldAll.target),
+    yieldAll.value >= yieldAll.target ? status("ok", hit) : status("gap", `${(yieldAll.target - yieldAll.value).toFixed(2)} points below the target`), ""]);
+  rows.push([`Office space let<span class="sub">St. Gallen office building</span>`, pct(occ.value), `${num(goal)} % ${esc(when)}`, reached ? status("ok", hit) : status("gap", `${num(gap)} m² still to let`), linkTo('data-b="SG"', "Open St. Gallen")]);
+  rows.push([`Chalet weeks at or above the price floor<span class="sub">Gstaad, all booked weeks</span>`, pct(floorOk.value, 0), `${num(floorOk.target)} % ${esc(noGoalNo(floorOk.note))}`, floorOk.value >= floorOk.target ? status("ok", hit) : status("gap", "below the target"), linkTo('data-b="GS"', "Open Gstaad")]);
+  if (prem.target != null) rows.push([`Gstaad price above comparable resorts<span class="sub">Price per m² against ${comps.length ? esc(comps.join(", ")) : "other Alpine resorts"}</span>`, pct(prem.value, 1, true), `at least ${pct(prem.target, 0, true)}`,
+    prem.value >= prem.target ? status("ok", hit) : status("gap", `${(prem.target - prem.value).toFixed(1)} points below the target`), ""]);
+  h += `<div class="block"><h3>How we stand on each goal</h3><div class="goals">${table([{ t: "Goal" }, { t: "Now", n: 1 }, { t: "Target" }, { t: "Status" }, { t: "" }], rows.map(cells => ({ cells })))}</div></div>`;
+
+  // the two buildings, each with a way in
+  const card = (code, vid, alt, rowsIn) => `<article class="bcard"><video src="${esc(A[vid + "_video"])}" poster="${esc(A[vid + "_poster"])}" muted loop playsinline preload="metadata" aria-label="${esc(alt)}"></video><div class="body"><h3>${esc(BUILDINGS[code])}</h3>${facts(rowsIn)}
+    <button class="btn navy" data-b="${code}">Open ${esc(PLACE[code])} →</button></div></article>`;
+  h += `<div class="block"><h3>The two buildings</h3><div class="bcards">
+      ${card("SG", "office", "Drone video of the office building in St. Gallen", [["Office space let", pct(occ.value)], ["Rent income per year", money(K["Rent income St. Gallen"].value)], INV && ["Cash-on-cash yield", pct(INV.SG.cash_on_cash_pct, 2)]])}
+      ${card("GS", "chalet", "Drone video of a chalet in Gstaad", [["Weeks booked", pct(K["Chalet booking rate"].value)], ["Income, 12 months", money(K["Chalet income, 12 months"].value)], INV && ["Cash-on-cash yield", pct(INV.GS.cash_on_cash_pct, 2)]])}
+    </div><p class="src">The two drone videos are AI-generated from the shapes of our IFC models.</p></div>`;
+
+  // looking ahead: when do today's office leases end?
+  const ol = lease.filter(l => l.unit_type === "Büro" && l.end_date), byYear = {};
+  ol.forEach(l => { const y = new Date(l.end_date).getFullYear(); byYear[y] = (byYear[y] || 0) + l.rentable_area_m2; });
+  const years = Object.keys(byYear).map(Number).sort((a, b) => a - b), soon = sum(years.filter(y => y <= goalYear), y => byYear[y]);
+  const ending = DB.dq_findings.filter(r => /lease ends/.test(r.check) && U[r.unit_key]).sort((a, b) => a.end_date < b.end_date ? -1 : 1);
+  h += `<div class="block"><h3>When today's office leases end</h3>
+    <p class="say">Each bar is the office space whose contract ends in that year. It is a look ahead from today's leases, not a history. ${num(soon)} m² ends by ${goalYear} (orange), so re-letting these offices comes first.</p>
+    <div class="grid2 g32"><div>${vbars(years.map(String), [{ name: "office m² ending", values: years.map(y => byYear[y]) }], { colors: years.map(y => y <= goalYear ? ORANGE : NAVY), labels: true, ylabel: "office m² ending", aria: "Office space with a lease ending, per year" })}
+        <p class="src">Source: end date of each office lease in the rent roll</p></div>
+      <div><p style="margin:0 0 8px"><b>${ending.length} office leases end within 12 months</b></p>
+        ${table([{ t: "Office" }, { t: "Floor" }, { t: "m²", n: 1 }, { t: "Lease ends" }], ending.map(r => ({ go: r.unit_key, cells: [esc(r.unit_key), esc(floorOf(U[r.unit_key])), num(U[r.unit_key].rentable_area_m2), date(r.end_date) + (U[r.unit_key].status === "notice given" ? " · notice given" : "")] })))}
+        <p class="src">Click an office to open it.</p></div></div></div>
+    <p class="say block">How each number is calculated and which file it comes from: ${linkTo('data-v="data"', "Where the data comes from")}</p>`;
+  $("v-portfolio").innerHTML = h;
+  // the drone videos play on their own; with reduced motion they wait for a click on play
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("v-portfolio").querySelectorAll("video").forEach(v => { if (calm) { v.controls = true; return; } const pl = v.play(); if (pl) pl.catch(() => { v.controls = true; }); });
+}
+
+// ---------- 2 · BUILDING ----------
+let bCode = "SG";
+function building() {
+  let h = `<p class="crumb">${linkTo('data-v="portfolio"', "Portfolio")} › ${esc(BUILDINGS[bCode])}</p>
+    <div class="seg" role="group" aria-label="Building">${Object.keys(BUILDINGS).map(c => `<button data-b="${c}" aria-pressed="${c === bCode}">${esc(BUILDINGS[c])}</button>`).join("")}</div>`;
+  if (bCode === "SG") {
+    const vacant = offices.filter(u => u.status === "vacant"), ol = lease.filter(l => l.unit_type === "Büro"), parking = units.filter(u => u.unit_type === "Parkplatz");
+    const occ = K["Office occupancy"].value, g2m = K["Office rent vs market"].value;
+    const floors = [...new Set(offices.map(floorOf))].sort(), per = s => floors.map(fl => sum(offices.filter(u => floorOf(u) === fl && u.status === s), u => u.rentable_area_m2));
+    const vac = per("vacant"), worst = floors[vac.indexOf(Math.max(...vac))];
+    const rowsV = [...vacant].sort((a, b) => b.rentable_area_m2 - a.rentable_area_m2).map(u => ({ go: u.unit_key, cells: [esc(u.unit_key), esc(floorOf(u)), num(u.rentable_area_m2), num(u.market_chf_year)] }));
+    h += `<h2>Floor ${worst} has the most empty office space</h2>
+      <p class="say">${vacant.length} of ${offices.length} offices are empty (${num(sum(vacant, u => u.rentable_area_m2))} m²). Click an office in the list to open it.</p>
+      <div class="grid2 g32"><div><h3>Office space on each floor</h3>
+          <div class="legend"><span style="--c:${NAVY}">let</span><span class="hatch">let, but the tenant gave notice</span><span style="--c:${ORANGE}">empty</span></div>
+          ${vbars(floors, [{ name: "let", color: NAVY, values: per("let") }, { name: "notice given", color: "hatch", values: per("notice given") }, { name: "empty", color: ORANGE, values: vac }], { xlabel: "floor", ylabel: "office m²", h: 350, aria: "Office space per floor: let, notice given, empty" })}
+          <p class="src">Source: status and rentable area of each office unit</p></div>
+        <div>${facts([["Office space let", pct(occ), `goal ${num(goal)} %`], ["Empty offices", String(vacant.length), `${num(sum(vacant, u => u.rentable_area_m2))} m²`],
+            ["Parking bays let", `${parking.filter(u => u.status === "let").length} of ${parking.length}`, `CHF ${num(parkingRent)} per bay and year`], ["Rent income per year", money(K["Rent income St. Gallen"].value), "all units"],
+            INV && ["Cash-on-cash yield", pct(INV.SG.cash_on_cash_pct, 2), `${money(INV.SG.cash_flow_chf_year)} cash flow on ${money(INV.SG.purchase_price)}`]])}
+          <h3 style="margin-top:22px">Empty offices to let</h3>${table([{ t: "Office" }, { t: "Floor" }, { t: "m²", n: 1 }, { t: "Market rent, CHF per year", n: 1 }], rowsV, { scroll: true })}</div></div>`;
+    // more detail: contract rent against the rent list
+    const vals = ol.map(l => l.vs_market * 100), lo = Math.min(...vals), hi = Math.max(...vals), nb = 8, bw = (hi - lo) / nb, counts = Array(nb).fill(0);
+    vals.forEach(v => counts[Math.min(nb - 1, Math.floor((v - lo) / bw))]++);
+    const W = 1160, H = 230, L = 52, T = 14, B = 44, w = W - L - 12, hh = H - T - B, top = Math.max(...counts) * 1.05, x = v => L + (v - (lo - .4)) / ((hi + .4) - (lo - .4)) * w, y = v => T + hh - v / top * hh;
+    let hist = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Number of office leases by how far the contract rent is from the market rent">`;
+    counts.forEach((c, i) => hist += `<rect x="${x(lo + i * bw)}" y="${y(c)}" width="${x(lo + (i + 1) * bw) - x(lo + i * bw) - 1}" height="${c / top * hh}" fill="${NAVY}"><title>${(lo + i * bw).toFixed(1)} to ${(lo + (i + 1) * bw).toFixed(1)} %: ${c} leases</title></rect>`);
+    for (const t of ticks(top, 5)) hist += `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" fill="#333">${num(t)}</text>`;
+    for (let t = Math.ceil(lo / 2) * 2; t <= hi; t += 2) hist += `<text x="${x(t)}" y="${T + hh + 16}" text-anchor="middle" fill="#333">${t}</text>`;
+    hist += `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${T + hh}" stroke="#000" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${x(0) + 5}" y="${T + 12}" fill="#000">same as the market rent</text>
+      <line x1="${L}" x2="${W - 12}" y1="${T + hh}" y2="${T + hh}" stroke="#333"/><line x1="${L}" x2="${L}" y1="${T}" y2="${T + hh}" stroke="#333"/>
+      <text x="${L + w / 2}" y="${H - 6}" text-anchor="middle" fill="#333">contract rent compared with market rent, %</text><text transform="translate(13 ${T + hh / 2}) rotate(-90)" text-anchor="middle" fill="#333">leases</text></svg>`;
+    h += `<details class="more"><summary>More detail: do the office tenants pay the market rent?</summary>
+        <h3>Office leases pay ${Math.abs(g2m).toFixed(1)} % ${g2m < 0 ? "less" : "more"} than the market rent on average${g2m < 0 ? ", so rents can go up at renewal" : ""}</h3>
+        <p class="say">Each bar counts leases. Left of the dashed line the tenant pays less than the market rent, right of it more.</p>${hist}
+        <p class="src">Market rent = rent per m² from our rent list × the area of the unit</p></details>`;
+  } else {
+    const booked = booking.filter(b => b.status === "booked"), bySeason = SEASONS.map(s => sum(booked.filter(b => b.season === s), b => b.rent_chf_week));
+    const share = (bySeason[0] + bySeason[1]) / sum(bySeason), hs = K["Average high-season week"], comply = K["Premium pricing compliance"];
+    const byCh = chalets.map(c => ({ k: c.unit_key, v: sum(booked.filter(b => b.unit_key === c.unit_key), b => b.rent_chf_week) })).sort((a, b) => b.v - a.v);
+    const keys = chalets.map(c => c.unit_key).sort();
+    h += `<h2>The chalets fill up in winter and summer. Spring and autumn leave most weeks free.</h2>
+      <p class="say">The ${chalets.length} chalets were booked in ${pct(K["Chalet booking rate"].value)} of all weeks and earned ${money(K["Chalet income, 12 months"].value)} in 12 months. One row is one chalet, one cell is one week.</p>
+      ${calendar(keys.map(k => ({ key: k, label: k, weeks: booking.filter(b => b.unit_key === k).sort((a, b) => a.week_start < b.week_start ? -1 : 1) })))}
+      <div class="legend"><span style="--c:${NAVY}">booked</span><span style="--c:${GREY}">used by the family</span><span style="--c:${ORANGE}">free</span></div>
+      <div class="grid2 g32 block"><div><h3>${esc(byCh[0].k)} earns the most because it is the largest</h3>
+          ${hbars(byCh.map(c => ({ label: c.k, v: c.v / 1e3, text: num(c.v / 1e3), go: c.k })), { xlabel: "income in CHF thousand, 12 months", left: 78, row: 34, pad: 1.12, aria: "Income per chalet" })}
+          <p class="src">Click a bar to open the chalet.</p></div>
+        <div>${facts([["Income, 12 months", money(K["Chalet income, 12 months"].value), esc(K["Chalet income, 12 months"].note)], ["Weeks booked", pct(K["Chalet booking rate"].value), `${booked.length} of ${booking.length} chalet weeks`],
+            ["Average high-season week", money(hs.value), `target CHF ${num(hs.target)}`], ["Booked weeks at or above the price floor", pct(comply.value, 0), `goal ${num(comply.target)} %`],
+            INV && ["Cash-on-cash yield", pct(INV.GS.cash_on_cash_pct, 2), `${money(INV.GS.cash_flow_chf_year)} cash flow on ${money(INV.GS.purchase_price)}`]])}</div></div>
+      <details class="more"><summary>More detail: income by season</summary>
+        <h3>Christmas and winter bring ${Math.round(share * 100)} % of the chalet income</h3>
+        <div style="max-width:640px">${vbars(SEASONS, [{ name: "CHF thousand", color: NAVY, values: bySeason.map(v => v / 1e3) }], { labels: true, ylabel: "CHF thousand", aria: "Chalet income per season" })}</div>
+        <p class="src">"high" is the Christmas and New Year season. Source: season and weekly rent of each booking</p></details>`;
+  }
+  $("v-building").innerHTML = h;
+}
+
+// ---------- 3 · UNIT ----------
+let uCode = "SG", uKind = "Büro", uKey = null;
+function unitView() {
+  let inB = units.filter(u => u.building === uCode), kinds = [];
+  if (uCode === "SG") {
+    const count = {}; inB.forEach(u => count[u.unit_type] = (count[u.unit_type] || 0) + 1);
+    kinds = Object.keys(count).sort((a, b) => (a !== "Büro") - (b !== "Büro") || count[b] - count[a]);   // unit types come from the data, offices first
+    if (!kinds.includes(uKind)) uKind = kinds[0];
+    inB = inB.filter(u => u.unit_type === uKind);
+  }
+  if (!inB.some(u => u.unit_key === uKey)) uKey = inB[0].unit_key;
+  const u = U[uKey], rs = rooms.filter(r => r.unit_key === uKey);
+  let h = `<p class="crumb">${linkTo('data-v="portfolio"', "Portfolio")} › ${linkTo(`data-b="${uCode}"`, BUILDINGS[uCode])} › ${esc(uKey)}</p>
+    <div class="filters"><label>Building<select id="uB">${Object.keys(BUILDINGS).map(c => `<option value="${c}"${c === uCode ? " selected" : ""}>${esc(BUILDINGS[c])}</option>`).join("")}</select></label>
+    ${uCode === "SG" ? `<label>Kind of unit<select id="uT">${kinds.map(k => `<option value="${esc(k)}"${k === uKind ? " selected" : ""}>${esc(typeName(k))}</option>`).join("")}</select></label>` : ""}
+    <label>Unit<select id="uK">${inB.map(x => `<option${x.unit_key === uKey ? " selected" : ""}>${esc(x.unit_key)}</option>`).join("")}</select></label></div>`;
+  const to3d = `<p style="margin:16px 0 0"><button class="btn navy" id="to3d">Show this unit in 3D and floor plan →</button></p>`;
+  const roomTable = `<h3>Rooms of this unit, from the IFC model</h3>
+    ${table([{ t: "Room no." }, { t: "Floor" }, { t: "Room" }, { t: "Use" }, { t: "SIA 416" }, { t: "Rentable" }, { t: "Area, m²", n: 1 }], rs.map(r => ({ cells: [esc(r.room_no), esc(r.storey), esc(r.room_name), esc(r.use), esc(r.sia416), r.rentable ? "yes" : "no", num(r.net_area_m2, r.net_area_m2 % 1 ? 2 : 0)] })))}
+    <p class="src">Room names are in German, as in the IFC model.</p>`;
+  if (uCode === "SG") {
+    const l = lease.find(x => x.unit_key === uKey), what = `${typeName(u.unit_type)} ${uKey} on floor ${floorOf(u)}`, areaText = `${num(u.rentable_area_m2, u.rentable_area_m2 % 1 ? 1 : 0)} m²`;
+    h += `<h2>${esc(what)} ${!l ? "is empty" : u.status === "notice given" ? "is let, but the tenant has given notice" : "is let"}</h2>`;
+    const left = l
+      ? facts([["Rentable area", areaText], ["Tenant", esc(l.tenant_id), esc(typeof l.industry === "string" ? l.industry : "parking tenant")], ["Lease", `${date(l.start_date)} to ${l.end_date ? date(l.end_date) : "open end"}`, l.end_date ? "" : "3 months notice"],
+          ["Contract rent per year", money(l.rent_chf_year)], ["Market rent per year", money(l.market_chf_year), l.vs_market ? `the contract is ${Math.abs(l.vs_market * 100).toFixed(1)} % ${l.vs_market < 0 ? "lower" : "higher"}` : "same as the contract"]])
+      : facts([["Rentable area", areaText], ["Contract rent per year", "none"], ["Market rent per year", money(u.market_chf_year)]]) +
+        `<div class="warn">Letting this unit adds ${num(u.rentable_area_m2)} m² towards the ${num(goal)} % goal and about ${money(u.market_chf_year)} of rent per year.</div>`;
+    h += `<div class="grid2 g23"><div>${left}${to3d}</div><div>${roomTable}</div></div>`;
+  } else {
+    const weeks = booking.filter(b => b.unit_key === uKey).sort((a, b) => a.week_start < b.week_start ? -1 : 1), booked = weeks.filter(b => b.status === "booked");
+    h += `<h2>Chalet ${esc(uKey)} was booked in ${booked.length} of ${weeks.length} weeks</h2>
+      ${calendar([{ key: uKey, weeks }], { cellH: 44, aria: "Booking calendar of this chalet" })}
+      <div class="legend"><span style="--c:${NAVY}">booked</span><span style="--c:${GREY}">used by the family</span><span style="--c:${ORANGE}">free</span></div>
+      <div class="grid2 g23 block"><div>${facts([["Main usable area (HNF)", `${num(u.hnf_m2)} m²`], ["Income, 12 months", money(sum(booked, b => b.rent_chf_week))], ["Booked weeks below the price floor", String(booked.filter(b => !b.meets_floor).length)]])}${to3d}</div>
+        <div><h3>Booked weeks and average price by season</h3>
+          ${table([{ t: "Season" }, { t: "Booked weeks", n: 1 }, { t: "Average CHF per week", n: 1 }], SEASONS.map(s => { const b = booked.filter(x => x.season === s); return { cells: [s, b.length, b.length ? num(sum(b, x => x.rent_chf_week) / b.length) : "0"] }; }))}
+          <p class="src">"high" is the Christmas and New Year season.</p></div></div>
+      <div class="block">${roomTable}</div>`;
+  }
+  $("v-unit").innerHTML = h;
+  $("uB").onchange = e => { uCode = e.target.value; uKey = null; unitView(); };
+  if ($("uT")) $("uT").onchange = e => { uKind = e.target.value; uKey = null; unitView(); };
+  $("uK").onchange = e => { uKey = e.target.value; unitView(); };
+  $("to3d").onclick = () => showModel(uKey);
+}
+function openUnit(key) { const u = U[key]; if (!u) return; uCode = u.building; uKind = u.unit_type; uKey = key; show("unit"); }
+
+// ---------- 4 · 3D AND FLOOR PLANS ----------
+let viewerLoaded = false, viewerReady = false, pendingUnit = null;
+function loadModel() {
+  if (viewerLoaded) return; viewerLoaded = true;
+  const v = $("viewer");
+  v.addEventListener("load", () => { viewerReady = true; if (pendingUnit) { v.contentWindow.postMessage({ montavelUnit: pendingUnit }, "*"); pendingUnit = null; } });
+  if (VIEWER_SRC) v.src = VIEWER_SRC; else v.srcdoc = JSON.parse($("viewerDoc").textContent);
+  $("vidOffice").poster = A.office_poster; $("vidOffice").src = A.office_video; $("vidChalet").poster = A.chalet_poster; $("vidChalet").src = A.chalet_video;
+  for (const id of ["vidOffice", "vidChalet"]) { $(id).autoplay = true; const pl = $(id).play(); if (pl) pl.catch(() => {}); }
+  $("bpOffice").src = A.office_blueprint; $("bpChalet").src = A.chalet_blueprint;
+  for (const id of ["bpOffice", "bpChalet"]) $(id).onclick = () => { $("zoomImg").src = $(id).src; $("zoomImg").alt = $(id).alt; $("zoom").showModal(); };
+  $("zoom").onclick = () => $("zoom").close();
+}
+function showModel(key) {
+  show("model");
+  $("modelCrumb").textContent = key ? `Portfolio › ${BUILDINGS[key.slice(0, 2)]} › ${key}` : "Both buildings";
+  if (!key) return;
+  if (viewerReady) $("viewer").contentWindow.postMessage({ montavelUnit: key }, "*"); else pendingUnit = key;
+}
+
+// ---------- 5 · WHERE THE DATA COMES FROM ----------
+function dataView() {
+  const SRC = { building: "typed in the notebook (2 buildings)", room: "the two IFC models, one row per room", unit: "rooms grouped by unit key, plus status and income", rent_list: "rents_montavel.csv (market rents with their source)",
+    lease: "rent_roll_SG.csv (rent roll)", booking: "bookings_GS.csv (booking calendar)", market_price: "market_prices.csv (UBS Alpine Property Focus)", investment: "investment.csv (purchase price and owner costs)",
+    kpi: "calculated in the notebook, section 6", dq_findings: "data check in the notebook, section 7" };
+  const WHERE = { "Cash-on-cash yield": "Portfolio (goal table, building cards) · Building", "Office occupancy": "Portfolio · Building St. Gallen", "Gap to occupancy goal": "Portfolio (goal table)",
+    "Rent income St. Gallen": "Portfolio (building card) · Building St. Gallen", "Chalet income, 12 months": "Portfolio (building card) · Building Gstaad", "Premium pricing compliance": "Portfolio (goal table) · Building Gstaad",
+    "Gstaad premium vs comparable resorts": "Portfolio (goal table)", "Office rent vs market": "Building St. Gallen (more detail)", "Chalet booking rate": "Portfolio (building card) · Building Gstaad",
+    "Average high-season week": "Building Gstaad", "Indicative value chalets": "this table" };
+  const plain = s => esc(String(s).replace(/\s*\(fictional\)/g, "").replace(/, fictional/g, ""));
+  const info = DB.info.filter(r => DB[r.sheet]), f = DB.dq_findings, errors = f.filter(r => r.severity === "blocking").length;
+  $("v-data").innerHTML = `<h2>Every number in this cockpit is read from one file, data.xlsx</h2>
+    <p class="say">Nothing is typed into the cockpit. The notebook builds data.xlsx from our source files, and a script writes this page from data.xlsx. When the data changes, we run both again and every number, chart and table follows.</p>
+    <div class="flow"><div><span class="n">1</span><b>Source files</b><span>2 IFC models (office, chalets), rent roll, booking calendar, rent list, UBS prices, investment.csv</span></div>
+      <div><span class="n">2</span><b>Notebook</b><span>Montavel_C3_database.ipynb reads the files, links them by unit key, calculates the KPIs and checks the data</span></div>
+      <div><span class="n">3</span><b>data.xlsx</b><span>${Object.keys(DB).length} sheets, written by the notebook. Nobody edits it by hand.</span></div>
+      <div><span class="n">4</span><b>This cockpit</b><span>build_cockpit_html.py reads data.xlsx and writes this page. Last built ${esc(BUILT)}, data as of ${date(dataTo)}.</span></div></div>
+    <div class="block"><h3>All ${DB.kpi.length} KPIs with formula and source</h3>
+    ${table([{ t: "KPI" }, { t: "Value", n: 1 }, { t: "Unit" }, { t: "Target", n: 1 }, { t: "Formula" }, { t: "Sheets in data.xlsx" }, { t: "Shown in" }], DB.kpi.map(r => ({ cells: [`<b>${esc(r.kpi)}</b>`, num(r.value, r.value % 1 ? (r.kpi === "Cash-on-cash yield" ? 2 : 1) : 0), esc(String(r.unit).replace("m2", "m²")), r.target != null ? num(r.target) : "", esc(r.formula), plain(r.source), esc(WHERE[r.kpi] || "this table")] })))}
+    <p class="src">The charts and lists are drawn from the unit, lease, booking and room sheets.</p></div>
+    <div class="block"><h3>The sheets in data.xlsx</h3>
+    ${table([{ t: "Sheet" }, { t: "Rows", n: 1 }, { t: "What it holds" }, { t: "Comes from" }, { t: "Ring" }], info.map(r => ({ cells: [`<b>${esc(r.sheet)}</b>`, num(DB[r.sheet].length), plain(r.content), esc(SRC[r.sheet] || ""), r.ring ? esc(String(r.ring).replace(".0", "")) : ""] })))}
+    <p class="src">Ring 1 = from the building model (IFC). Ring 2 = linked through the unit key (rents, leases, bookings, costs). Ring 3 = market data.</p></div>
+    <div class="block"><h3>Data check: ${errors} errors, ${f.length - errors} notes</h3>
+    <p class="say">Before the notebook writes data.xlsx, it checks the data. An error would stop the build. A note is something a person should look at.</p>
+    ${f.length ? table([{ t: "Note" }, { t: "Unit" }, { t: "Detail" }], f.map(r => ({ go: U[r.unit_key] ? r.unit_key : null, cells: [esc(String(r.check).replace(/^[A-Z]\d+\s+/, "").replace(/^./, c => c.toUpperCase())), esc(r.unit_key || r.room_no || ""), r.end_date ? `lease ends ${date(r.end_date)}` : ""] }))) : ""}</div>`;
+}
+
+// ---------- navigation ----------
+function show(v) {
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("nav button").forEach(b => b.dataset.v === v ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (v === "building") building(); if (v === "unit") unitView(); if (v === "model") { loadModel(); if (!$("modelCrumb").textContent) $("modelCrumb").textContent = "Both buildings"; }
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-b]"); if (b) { bCode = b.dataset.b; show("building"); return; }
+  const v = e.target.closest("[data-v]"); if (v) { show(v.dataset.v); return; }
+  const g = e.target.closest("[data-go]"); if (g) openUnit(g.dataset.go);
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("tr.go")) openUnit(e.target.dataset.go); });
+$("cap").textContent = `Data as of ${date(dataTo)} · every number comes from data.xlsx`;
+portfolio(); dataView(); show("portfolio");
+</script>
+</body>
+</html>
