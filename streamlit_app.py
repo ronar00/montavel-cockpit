@@ -50,11 +50,12 @@ def cockpit_page(data_changed):
     return page.replace("{{VIEWER}}", as_text(viewer))
 
 
-# the cockpit fills the whole window: no Streamlit header, no side padding
+# the cockpit fills the whole window: no Streamlit header, no padding, white background in light and dark mode
 st.markdown("""<style>
   [data-testid="stHeader"] { display: none; }
+  .stApp { background: #ffffff; }
+  [data-testid="stMain"] { overflow: hidden; }
   [data-testid="stMainBlockContainer"] { padding: 0; max-width: 100%; }
-  [data-testid="stMainBlockContainer"] iframe { height: 100vh !important; display: block; }
-  [data-testid="stVerticalBlock"] { gap: 0; }
+  iframe[data-testid="stIFrame"] { position: fixed; top: 0; left: 0; width: 100vw !important; height: 100vh !important; border: 0; z-index: 10; background: #ffffff; }
 </style>""", unsafe_allow_html=True)
 components.html(cockpit_page(DATA.stat().st_mtime), height=900, scrolling=True)
