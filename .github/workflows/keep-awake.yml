@@ -1,0 +1,41 @@
+name: Keep the Streamlit app awake
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # every 3 hours
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install a headless browser
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: Open the app and wake it if it is asleep
+        run: |
+          python - <<'PY'
+          import re
+          from playwright.sync_api import sync_playwright
+          URL = "https://montavel-ag.streamlit.app/"
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              page.goto(URL, wait_until="domcontentloaded", timeout=120000)
+              page.wait_for_timeout(10000)
+              wake = page.get_by_role("button", name=re.compile("get this app back up", re.I))
+              if wake.count():
+                  print("The app was asleep: waking it up")
+                  wake.first.click()
+                  page.wait_for_timeout(120000)
+              else:
+                  print("The app is awake")
+                  page.wait_for_timeout(20000)
+              browser.close()
+          PY
