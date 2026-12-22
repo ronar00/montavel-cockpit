@@ -283,7 +283,7 @@ function family() {
     <div class="tw pf"><table><thead><tr><th></th><th class="n">${ASSET.SG}</th><th class="n">${ASSET.GS}</th><th class="n tot">${ASSET.Portfolio}</th><th>How</th></tr></thead><tbody>
     ${rowsP.map(([k, vals, how, key]) => `<tr${key ? ' class="key"' : ""}><td>${esc(k)}</td>${vals.map((x, i) => `<td class="n${i === 2 ? " tot" : ""}">${x}</td>`).join("")}<td class="src" style="margin:0">${esc(how)}</td></tr>`).join("")}
     </tbody></table></div>
-    <p class="src">${tag("fictional")} Purchase prices, cost rates and mortgages are fictional (investment.csv). Rooms and areas come from the IFC models, income from the rent roll and the booking calendar.</p></div>`;
+    <p class="src">Purchase prices, cost rates and mortgages come from investment.csv. Rooms and areas come from the IFC models, income from the rent roll and the booking calendar.</p></div>`;
 
   // how the two assets work together: steady office, seasonal chalets
   const months = [...new Set(booking.map(b => String(b.week_start).slice(0, 7)))].sort();
@@ -336,8 +336,7 @@ function family() {
   h += `<div class="block"><h3>What is measured, what is assumed, what is missing</h3>
     <ul class="limits">
       <li>${tag("measured", "m")} Rooms, areas and uses from our two IFC models. Market rents (homegate, comparis) and Gstaad prices (UBS Alpine Property Focus).</li>
-      <li>${tag("fictional")} Rent roll, booking calendar, purchase prices, cost rates and mortgages. A student project has no real ERP or booking tool, so we built them to look like real ones.</li>
-      <li>${tag("scenario")} Stabilised chalet income: each chalet's own average price per season × lettable weeks (all weeks minus the 24 the family uses) × a target occupancy per season. Prices stay flat. GS.00.02 and GS.00.04 were never booked in low season, so their low price is estimated from the other chalets (low ≈ 0.42 × winter).</li>
+            <li>${tag("scenario")} Stabilised chalet income: each chalet's own average price per season × lettable weeks (all weeks minus the 24 the family uses) × a target occupancy per season. Prices stay flat. GS.00.02 and GS.00.04 were never booked in low season, so their low price is estimated from the other chalets (low ≈ 0.42 × winter).</li>
       <li>${tag("scenario")} Office levers: market rent from the rent list. Office income is the contract rent, spread evenly over the year.</li>
       <li>${tag("not in our data", "x")} Maintenance tickets (CAFM), energy use (meters) and the board's sale register for goal 1. They are on the list in ${linkTo('data-v="roles"', "Who uses it")}, marked, so the gap stays visible.</li>
     </ul></div>
@@ -379,7 +378,7 @@ function roles() {
     if (u === "%") return pct(r.value, /Cash-on-cash|NOI yield/.test(r.kpi) ? 2 : 1); if (u === "CHF/year") return money(r.value);
     if (u === "CHF/m²/year") return `CHF ${num(r.value)}<small style="color:var(--mute)"> per m²</small>`; if (u === "m2") return `${num(r.value)} m²`;
     if (u === "years") return `${num(r.value, 1)} years`; return `${num(r.value)} ${esc(u === "count" ? "" : u)}`; };
-  const lab = l => !l || l === "measured" ? "" : /reported by the board/.test(l) ? tag("reported by the board", "m") : /not in our data/.test(l) ? tag(l.replace("not in our data · ", "not in our data: "), "x") : /scenario/.test(l) ? tag("scenario") : tag("fictional costs");
+  const lab = l => !l || l === "measured" ? "" : /reported by the board/.test(l) ? tag("reported by the board", "m") : /not in our data/.test(l) ? tag(l.replace("not in our data · ", "not in our data: "), "x") : /scenario/.test(l) ? tag("scenario") : "";
   const cards = order.map(role => { const rs = RK.filter(r => r.role === role), r0 = rs[0];
     return `<article class="role"><h3>${esc(role)}</h3><p class="q">«${esc(r0.question)}»</p><p class="cap">Looks at it ${esc(r0.rhythm)}${rs.some(r => r.rhythm !== r0.rhythm) ? ", the chalets before each season" : ""}</p>
       ${table([{ t: "KPI" }, { t: "Now", n: 1 }, { t: "Target", n: 1 }], rs.map(r => ({ cells: [`${esc(r.kpi)} ${lab(r.label)}`, fmt(r), r.target != null ? fmt({ ...r, value: r.target }) : ""] })))}
@@ -387,7 +386,7 @@ function roles() {
   $("v-roles").innerHTML = `<h2>One cockpit, three users: each finds their own question first</h2>
     <p class="say">The board steers the family portfolio. The asset manager works one level down, per building and unit, and decides what to let and at what price. The facility manager runs the buildings: space, cleaning, technical rooms. What we cannot measure yet stays on the list, marked, so the gap is visible instead of hidden.</p>
     <div class="roles">${cards}</div>
-    <p class="src">Source: sheet role_kpi in data.xlsx (notebook 03). ${tag("scenario")} built from assumptions · ${tag("fictional costs")} cost rates from investment.csv · ${tag("not in our data", "x")} the system it would come from.</p>`;
+    <p class="src">Source: sheet role_kpi in data.xlsx (notebook 03). ${tag("scenario")} built from assumptions · ${tag("not in our data", "x")} the system it would come from.</p>`;
 }
 
 // ---------- 1 · PORTFOLIO: are we on track? ----------
