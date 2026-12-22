@@ -475,6 +475,16 @@ function portfolio() {
   rows.push([`Chalet weeks at or above the price floor<span class="sub">Gstaad, all booked weeks</span>`, pct(floorOk.value, 0), `${num(floorOk.target)} % ${esc(noGoalNo(floorOk.note))}`, floorOk.value >= floorOk.target ? status("ok", hit) : status("gap", "below the target"), linkTo('data-b="GS"', "Open Gstaad")]);
   if (prem.target != null) rows.push([`Gstaad price above comparable resorts<span class="sub">Price per m² against ${comps.length ? esc(comps.join(", ")) : "other Alpine resorts"}</span>`, pct(prem.value, 1, true), `at least ${pct(prem.target, 0, true)}`,
     prem.value >= prem.target ? status("ok", hit) : status("gap", `${(prem.target - prem.value).toFixed(1)} points below the target`), ""]);
+  // KPIs whose target follows from a goal (notebook 03): hover the target to see where it comes from
+  const tgt = (r, txt) => `<span data-tip="${esc(`Target|${r.note}`)}" style="cursor:help;border-bottom:1px dotted var(--mute)">${txt}</span>`;
+  const more = [["Rent income St. Gallen", "Rent income, office", "St. Gallen, all units", money, 'data-b="SG"', "Open St. Gallen"],
+                ["Chalet income, 12 months", "Chalet income, 12 months", "Gstaad, 6 chalets", money, 'data-b="GS"', "Open Gstaad"],
+                ["Chalet booking rate", "Chalet weeks booked", "Gstaad, all 52 weeks", v => pct(v), 'data-b="GS"', "Open Gstaad"],
+                ["Indicative value chalets", "Value of the chalets", "chalet m² × Gstaad price per m²", money, "", ""]];
+  more.forEach(([key, name, sub, f, at, txt]) => { const r = K[key]; if (!r || r.target == null) return;
+    const ok = r.value >= r.target, d = r.target - r.value;
+    rows.push([`${name}<span class="sub">${esc(sub)}</span>`, f(r.value), tgt(r, (key === "Indicative value chalets" ? "at least " : "") + f(r.target)),
+      ok ? status("ok", hit) : status("gap", r.unit === "%" ? `${d.toFixed(1)} points below the target` : `${money(d)} below the target`), at ? linkTo(at, txt) : ""]); });
   h += `<div class="block"><h3>How we stand on each goal</h3><div class="goals">${table([{ t: "Goal" }, { t: "Now", n: 1 }, { t: "Target" }, { t: "Status" }, { t: "" }], rows.map(cells => ({ cells })))}</div></div>`;
 
   // the two buildings, each with a way in
