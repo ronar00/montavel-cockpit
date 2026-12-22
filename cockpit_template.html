@@ -124,7 +124,7 @@
   <h1>Montavel AG · Family portfolio cockpit</h1>
   <p class="cap" id="cap"></p>
   <nav aria-label="Views">
-    <button data-v="family">Family portfolio</button><span class="sep"></span><button data-v="portfolio">Goals per asset</button><span class="chev" aria-hidden="true">›</span><button data-v="building">Building</button><span class="chev" aria-hidden="true">›</span><button data-v="unit">Unit</button>
+    <button data-v="family">Family portfolio</button><span class="sep"></span><button data-v="portfolio">KPIs per asset</button><span class="chev" aria-hidden="true">›</span><button data-v="building">Building</button><span class="chev" aria-hidden="true">›</span><button data-v="unit">Unit</button>
     <span class="sep"></span>
     <button data-v="roles">Who uses it</button><button data-v="model">3D and floor plans</button><button data-v="data">Where the data comes from</button>
   </nav>
@@ -341,7 +341,7 @@ function family() {
       <li>${tag("scenario")} Office levers: market rent from the rent list. Office income is the contract rent, spread evenly over the year.</li>
       <li>${tag("not in our data", "x")} Maintenance tickets (CAFM), energy use (meters) and the board's sale register for goal 1. They are on the list in ${linkTo('data-v="roles"', "Who uses it")}, marked, so the gap stays visible.</li>
     </ul></div>
-    <p class="say block">One level down: ${linkTo('data-v="portfolio"', "Goals per asset")} · ${linkTo('data-b="SG"', "Office St. Gallen")} · ${linkTo('data-b="GS"', "Chalets Gstaad")} · ${linkTo('data-v="roles"', "Who uses it")} · ${linkTo('data-v="data"', "Where the data comes from")}</p>`;
+    <p class="say block">One level down: ${linkTo('data-v="portfolio"', "KPIs per asset")} · ${linkTo('data-b="SG"', "Office St. Gallen")} · ${linkTo('data-b="GS"', "Chalets Gstaad")} · ${linkTo('data-v="roles"', "Who uses it")} · ${linkTo('data-v="data"', "Where the data comes from")}</p>`;
   $("v-family").innerHTML = h;
 
   // the lever arithmetic: the same formulas as notebook 03, applied to the picked levers
@@ -448,7 +448,7 @@ function portfolio() {
 // ---------- 2 · BUILDING ----------
 let bCode = "SG";
 function building() {
-  let h = `<p class="crumb">${linkTo('data-v="portfolio"', "Goals per asset")} › ${esc(BUILDINGS[bCode])}</p>
+  let h = `<p class="crumb">${linkTo('data-v="portfolio"', "KPIs per asset")} › ${esc(BUILDINGS[bCode])}</p>
     <div class="seg" role="group" aria-label="Building">${Object.keys(BUILDINGS).map(c => `<button data-b="${c}" aria-pressed="${c === bCode}">${esc(BUILDINGS[c])}</button>`).join("")}</div>`;
   if (bCode === "SG") {
     const vacant = offices.filter(u => u.status === "vacant"), ol = lease.filter(l => l.unit_type === "Büro"), parking = units.filter(u => u.unit_type === "Parkplatz");
@@ -516,7 +516,7 @@ function unitView() {
   }
   if (!inB.some(u => u.unit_key === uKey)) uKey = inB[0].unit_key;
   const u = U[uKey], rs = rooms.filter(r => r.unit_key === uKey);
-  let h = `<p class="crumb">${linkTo('data-v="portfolio"', "Goals per asset")} › ${linkTo(`data-b="${uCode}"`, BUILDINGS[uCode])} › ${esc(uKey)}</p>
+  let h = `<p class="crumb">${linkTo('data-v="portfolio"', "KPIs per asset")} › ${linkTo(`data-b="${uCode}"`, BUILDINGS[uCode])} › ${esc(uKey)}</p>
     <div class="filters"><label>Building<select id="uB">${Object.keys(BUILDINGS).map(c => `<option value="${c}"${c === uCode ? " selected" : ""}>${esc(BUILDINGS[c])}</option>`).join("")}</select></label>
     ${uCode === "SG" ? `<label>Kind of unit<select id="uT">${kinds.map(k => `<option value="${esc(k)}"${k === uKind ? " selected" : ""}>${esc(typeName(k))}</option>`).join("")}</select></label>` : ""}
     <label>Unit<select id="uK">${inB.map(x => `<option${x.unit_key === uKey ? " selected" : ""}>${esc(x.unit_key)}</option>`).join("")}</select></label></div>`;
@@ -577,9 +577,9 @@ function dataView() {
   const SRC = { building: "typed in the notebook (2 buildings)", room: "the two IFC models, one row per room", unit: "rooms grouped by unit key, plus status and income", rent_list: "rents_montavel.csv (market rents with their source)",
     lease: "rent_roll_SG.csv (rent roll)", booking: "bookings_GS.csv (booking calendar)", market_price: "market_prices.csv (UBS Alpine Property Focus)", investment: "investment.csv (purchase price, cost rate, mortgage)", chalet_income: "bookings_GS.csv, rate card × lettable weeks × target occupancy (WS1)", portfolio: "investment + unit + chalet_income, summed per asset and together", lever: "lease, unit and chalet_income (WS2)", role_kpi: "the KPIs above, grouped by user",
     kpi: "calculated in notebook 03", dq_findings: "quality gate, notebook 04" };
-  const WHERE = { "Cash-on-cash yield": "Family portfolio · Goals · Building", "Cash-on-cash yield (portfolio)": "Family portfolio · Goals · Who uses it", "Office occupancy": "Goals per asset · Building St. Gallen", "Gap to occupancy goal": "Goals per asset (goal table)",
-    "Rent income St. Gallen": "Goals per asset (building card) · Building St. Gallen", "Chalet income, 12 months": "Goals per asset (building card) · Building Gstaad", "Premium pricing compliance": "Goals per asset (goal table) · Building Gstaad",
-    "Gstaad premium vs comparable resorts": "Goals per asset (goal table)", "Office rent vs market": "Building St. Gallen (more detail)", "Chalet booking rate": "Goals per asset (building card) · Building Gstaad",
+  const WHERE = { "Cash-on-cash yield": "Family portfolio · KPIs per asset · Building", "Cash-on-cash yield (portfolio)": "Family portfolio · KPIs per asset · Who uses it", "Office occupancy": "KPIs per asset · Building St. Gallen", "Gap to occupancy goal": "KPIs per asset (goal table)",
+    "Rent income St. Gallen": "KPIs per asset (building card) · Building St. Gallen", "Chalet income, 12 months": "KPIs per asset (building card) · Building Gstaad", "Premium pricing compliance": "KPIs per asset (goal table) · Building Gstaad",
+    "Gstaad premium vs comparable resorts": "KPIs per asset (goal table)", "Office rent vs market": "Building St. Gallen (more detail)", "Chalet booking rate": "KPIs per asset (building card) · Building Gstaad",
     "Average high-season week": "Building Gstaad", "Indicative value chalets": "this table" };
   const plain = s => esc(String(s).replace(/\s*\(fictional\)/g, "").replace(/, fictional/g, ""));
   const info = DB.info.filter(r => DB[r.sheet]), f = DB.dq_findings, errors = f.filter(r => r.severity === "blocking").length;

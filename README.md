@@ -1,7 +1,7 @@
 # Montavel AG · Family portfolio cockpit
 
 Streamlit app of Group 6 (HSG, Data-Driven Real Estate). It starts from the board's question, how the office and the six chalets perform together, and goes down from there:
-Family portfolio (with the levers), Goals per asset, Building, Unit, Who uses it (board, asset manager, facility manager), 3D and floor plans, and where the data comes from.
+Family portfolio (with the levers), KPIs per asset, Building, Unit, Who uses it (board, asset manager, facility manager), 3D and floor plans, and where the data comes from.
 
 - `streamlit_app.py` reads `data.xlsx` and draws the cockpit page from `cockpit_template.html`
 - `data.xlsx` is written by the notebooks 01 → 04 (data as of 30.11.2026). The scenarios (stabilised chalet income, levers) are sheets in it too
