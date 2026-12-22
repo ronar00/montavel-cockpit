@@ -320,7 +320,7 @@ function calendar(rowsIn, o = {}) {
 const table = (heads, rows, o = {}) => `<div class="tw${o.scroll ? " scroll" : ""}"><table><thead><tr>${heads.map(h => `<th${h.n ? ' class="n"' : ""}>${esc(h.t)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr${r.go ? ` class="go" data-go="${esc(r.go)}" tabindex="0"` : ""}>${r.cells.map((c, i) => `<td${heads[i].n ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 
 // ---------- 0 · FAMILY PORTFOLIO: how do the two assets perform together? ----------
-const PF = DB.portfolio || [], LEV = DB.lever ? index(DB.lever, "lever") : {}, CI = DB.chalet_income || [], RK = DB.role_kpi || [];
+const PF = DB.portfolio || [], LEV = DB.lever ? index(DB.lever, "lever") : {}, CI = DB.chalet_income || [], RK = DB.role_kpi || [], LG = DB.lever_grid || [];
 const pfRow = (sc, b) => PF.find(r => r.scenario === sc && r.building === b);
 const COC = K["Cash-on-cash yield (portfolio)"] || K["Cash-on-cash yield"], COC_GOAL = COC && COC.target != null ? COC.target : 3.5;
 const WHY = "We manage the family's real estate like experts, so its value stays protected: offices for steady income, chalets in Gstaad for the family's passion.";
@@ -389,7 +389,7 @@ function family() {
 
   // levers
   const chip = (name, id, text, on) => { const d = id ? (LEV[id] ? LEV[id].income_delta_chf_year : 0) : 0;
-    return `<label class="chip" title="${esc(id && LEV[id] ? LEV[id].how : "as today")}"><input type="radio" name="${name}" value="${d}"${on ? " checked" : ""}><span>${esc(text)}${d ? `<small>${d > 0 ? "+" : "−"}CHF ${num(Math.abs(d) / 1e3)}k</small>` : ""}</span></label>`; };
+    return `<label class="chip" title="${esc(id && LEV[id] ? LEV[id].how : "as today")}"><input type="radio" name="${name}" value="${id || "none"}"${on ? " checked" : ""}><span>${esc(text)}${d ? `<small>${d > 0 ? "+" : "−"}CHF ${num(Math.abs(d) / 1e3)}k</small>` : ""}</span></label>`; };
   h += `<section class="block"><h3>Pull a lever ${tag("scenario")}</h3>
     <div class="levers"><div id="leverForm" class="lrows">
       <div class="lrow"><p>6 office leases end within 12 months</p><div class="chips">${chip("relet", null, "Renew", true)}${chip("relet", "office_relet", "Re-let at market")}${chip("relet", "office_lose", "Tenants leave")}</div></div>
@@ -397,35 +397,35 @@ function family() {
       <div class="lrow"><p>Chalets in shoulder and low season</p><div class="chips">${chip("chalet", null, "As today", true)}${chip("chalet", "chalet_conservative", "Fill, conservative")}${chip("chalet", "chalet_base", "Fill, base case")}</div></div>
       <div class="lrow"><p>Chalet weekly prices <b id="rateOut">+0 %</b></p><input type="range" id="rate" min="0" max="10" step="1" value="0" aria-label="Raise chalet weekly prices, in percent"></div>
     </div><div class="result" id="leverOut" aria-live="polite"></div></div>
-    <p class="src">Costs follow income at each asset's cost rate. Interest and equity stay the same.</p></section>
-    <details class="more"><summary>What is measured, assumed or missing</summary>
+    <p class="src">Every combination is calculated in notebook 03 (sheet lever_grid); the cockpit only looks it up. Costs follow income at each asset's cost rate, interest and equity stay the same.</p></section>
+    <details class="more"><summary>What is measured and what is assumed</summary>
       <ul class="limits">
         <li>${tag("measured", "m")} Rooms and areas from our IFC models, market rents, UBS prices.</li>
         <li>${tag("scenario")} Target occupancy per season, flat prices, 24 family weeks held back. Two low-season prices are estimated.</li>
-        <li>${tag("not in our data", "x")} Maintenance tickets, energy use, the board's sale register.</li>
       </ul></details>`;
   $("v-family").innerHTML = h;
 
   const form = $("leverForm"), out = $("leverOut");
   const calc = () => {
-    const pick = n => +form.querySelector(`input[name=${n}]:checked`).value, rate = +$("rate").value;
+    const pick = n => form.querySelector(`input[name=${n}]:checked`).value, rate = +$("rate").value;
     $("rateOut").textContent = `+${rate} %`;
-    const inc = { SG: t.SG.income_chf_year + pick("relet") + pick("fill"), GS: (t.GS.income_chf_year + pick("chalet")) * (1 + rate / 100) };
-    const a = c => { const noi = inc[c] * (1 - t[c].opex_pct); return { inc: inc[c], cf: noi - t[c].interest_chf_year }; };
-    const s = a("SG"), g = a("GS"), cf = s.cf + g.cf, coc = cf / t.P.equity_chf * 100;
+    // the result is looked up in sheet lever_grid (notebook 03), not calculated here
+    const g = LG.find(r => r.relet === pick("relet") && r.fill === pick("fill") && r.chalet === pick("chalet") && r.chalet_price_up_pct === rate);
+    if (!g) { out.innerHTML = `<p class="say">Sheet lever_grid is missing in data.xlsx. Run the notebooks 01 → 04 again.</p>`; return; }
+    const coc = g.cash_on_cash_pct, cf = g.cash_flow_chf_year, s = { cf: g.cash_flow_sg_chf_year }, gs = { cf: g.cash_flow_gs_chf_year };
     const d0 = coc - t.P.cash_on_cash_pct, d = Math.abs(d0) < 0.005 ? 0 : d0;
     out.innerHTML = `<p class="ask">With your levers</p>
       <p class="big">${pct(coc, 2)}${d ? `<small>${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2)}</small>` : ""}</p>
       <p>${status(coc >= COC_GOAL ? "ok" : "gap", gapTxt(coc))}</p>
       ${ybar("liveBar", coc)}
-      <dl class="mini"><dt>Cash to the family</dt><dd>${mCHF(cf)}</dd><dt>Cash-on-cash, office</dt><dd>${pct(s.cf / t.SG.equity_chf * 100, 2)}</dd><dt>Cash-on-cash, chalets</dt><dd>${pct(g.cf / t.GS.equity_chf * 100, 2)}</dd></dl>`;
+      <dl class="mini"><dt>Cash to the family</dt><dd>${mCHF(cf)}</dd><dt>Cash-on-cash, office</dt><dd>${pct(g.cash_on_cash_sg_pct, 2)}</dd><dt>Cash-on-cash, chalets</dt><dd>${pct(g.cash_on_cash_gs_pct, 2)}</dd></dl>`;
   };
   form.addEventListener("input", calc); calc();
   $("v-family").querySelectorAll("[data-sc]").forEach(b => b.addEventListener("click", () => {
     const o = SCN[+b.dataset.sc];
     $("v-family").querySelectorAll("[data-sc]").forEach(x => x.setAttribute("aria-pressed", x === b));
     setBar($("heroBar"), o.r.cash_on_cash_pct); $("heroSay").textContent = scSay(o);
-    const v = o.k === "today" ? 0 : (LEV["chalet_" + o.k] || {}).income_delta_chf_year;
+    const v = o.k === "today" ? "none" : "chalet_" + o.k;
     const r = form.querySelector(`input[name=chalet][value="${v}"]`); if (r) { r.checked = true; calc(); }
   }));
 }
@@ -438,15 +438,15 @@ function roles() {
     if (u === "%") return pct(r.value, /Cash-on-cash|NOI yield/.test(r.kpi) ? 2 : 1); if (u === "CHF/year") return money(r.value);
     if (u === "CHF/m²/year") return `CHF ${num(r.value)}<small style="color:var(--mute)"> per m²</small>`; if (u === "m2") return `${num(r.value)} m²`;
     if (u === "years") return `${num(r.value, 1)} years`; return `${num(r.value)} ${esc(u === "count" ? "" : u)}`; };
-  const lab = l => !l || l === "measured" ? "" : /reported by the board/.test(l) ? tag("reported by the board", "m") : /not in our data/.test(l) ? tag(l.replace("not in our data · ", "not in our data: "), "x") : /scenario/.test(l) ? tag("scenario") : "";
+  const lab = l => /scenario/.test(l || "") ? tag("scenario") : "";
   const cards = order.map(role => { const rs = RK.filter(r => r.role === role), r0 = rs[0];
     return `<article class="role"><h3>${esc(role)}</h3><p class="q">«${esc(r0.question)}»</p><p class="cap">Looks at it ${esc(r0.rhythm)}${rs.some(r => r.rhythm !== r0.rhythm) ? ", the chalets before each season" : ""}</p>
-      ${table([{ t: "KPI" }, { t: "Now", n: 1 }, { t: "Target", n: 1 }], rs.map(r => ({ cells: [`${esc(r.kpi)} ${lab(r.label)}`, fmt(r), r.target != null ? `<span data-tip="${esc(`Target|${r.target_basis || "owner goal"}`)}" style="cursor:help;border-bottom:1px dotted var(--mute)">${fmt({ ...r, value: r.target })}</span>` : (r.value != null ? `<span style="color:var(--mute);font-size:12.5px">monitor</span>` : "")] })))}
+      ${table([{ t: "KPI" }, { t: "Now", n: 1 }, { t: "Target", n: 1 }], rs.map(r => ({ cells: [`<span data-tip="${esc(`${r.kpi}|${r.formula || ""} · source: ${r.source}`)}" style="cursor:help">${esc(r.kpi)}</span> ${lab(r.label)}`, fmt(r), r.target != null ? `<span data-tip="${esc(`Target|${r.target_basis || "owner goal"}`)}" style="cursor:help;border-bottom:1px dotted var(--mute)">${fmt({ ...r, value: r.target })}</span>` : (r.value != null ? `<span style="color:var(--mute);font-size:12.5px">monitor</span>` : "")] })))}
       ${(GO[role] || []).map(([a, txt]) => `<button class="btn" ${a}>${esc(txt)} →</button>`).join("")}</article>`; }).join("");
-  $("v-roles").innerHTML = `<h2>One cockpit, three users: each finds their own question first</h2>
-    <p class="say">The board steers the family portfolio. The asset manager works one level down, per building and unit, and decides what to let and at what price. The facility manager runs the buildings: space, cleaning, technical rooms. What we cannot measure yet stays on the list, marked, so the gap is visible instead of hidden.</p>
+  $("v-roles").innerHTML = `<h2>One cockpit, three user groups: each sees its own question first</h2>
+    <p class="say">The board steers the family portfolio. The asset manager works one level down, per building and unit, and decides what to let and at what price. The facility manager runs the buildings: space, cleaning, technical rooms. Same data, filtered by user group: each KPI is defined once in the pipeline, with formula, source and owner, and the cockpit only shows it.</p>
     <div class="roles">${cards}</div>
-    <p class="src">Source: sheet role_kpi in data.xlsx (notebook 03). ${tag("scenario")} built from assumptions · ${tag("not in our data", "x")} the system it would come from · <b>monitor</b>: tracked, no target in the strategy · hover a target to see where it comes from.</p>`;
+    <p class="src">Source: sheet role_kpi in data.xlsx (notebook 03). ${tag("scenario")} built from assumptions · <b>monitor</b>: tracked, no target in the strategy · hover a KPI for its formula and source, a target for where it comes from.</p>`;
 }
 
 // ---------- 1 · PORTFOLIO: are we on track? ----------
@@ -644,7 +644,7 @@ function showModel(key) {
 // ---------- 5 · WHERE THE DATA COMES FROM ----------
 function dataView() {
   const SRC = { building: "typed in the notebook (2 buildings)", room: "the two IFC models, one row per room", unit: "rooms grouped by unit key, plus status and income", rent_list: "rents_montavel.csv (market rents with their source)",
-    lease: "rent_roll_SG.csv (rent roll)", booking: "bookings_GS.csv (booking calendar)", market_price: "market_prices.csv (UBS Alpine Property Focus)", investment: "investment.csv (purchase price, cost rate, mortgage)", chalet_income: "bookings_GS.csv, rate card × lettable weeks × target occupancy (WS1)", portfolio: "investment + unit + chalet_income, summed per asset and together", lever: "lease, unit and chalet_income (WS2)", role_kpi: "the KPIs above, grouped by user",
+    lease: "rent_roll_SG.csv (rent roll)", booking: "bookings_GS.csv (booking calendar)", market_price: "market_prices.csv (UBS Alpine Property Focus)", investment: "investment.csv (purchase price, cost rate, mortgage)", chalet_income: "bookings_GS.csv, rate card × lettable weeks × target occupancy (WS1)", portfolio: "investment + unit + chalet_income, summed per asset and together", lever: "lease, unit and chalet_income (WS2)", lever_grid: "portfolio + lever, every combination (WS2)", role_kpi: "the KPIs per user group, with formula and owner",
     kpi: "calculated in notebook 03", dq_findings: "quality gate, notebook 04" };
   const WHERE = { "Cash-on-cash yield": "Family portfolio · KPIs per asset · Building", "Cash-on-cash yield (portfolio)": "Family portfolio · KPIs per asset · Who uses it", "Office occupancy": "KPIs per asset · Building St. Gallen", "Gap to occupancy goal": "KPIs per asset (goal table)",
     "Rent income St. Gallen": "KPIs per asset (building card) · Building St. Gallen", "Chalet income, 12 months": "KPIs per asset (building card) · Building Gstaad", "Premium pricing compliance": "KPIs per asset (goal table) · Building Gstaad",
@@ -661,6 +661,9 @@ function dataView() {
     <div class="block"><h3>All ${DB.kpi.length} KPIs with formula and source</h3>
     ${table([{ t: "KPI" }, { t: "Value", n: 1 }, { t: "Unit" }, { t: "Target", n: 1 }, { t: "Formula" }, { t: "Sheets in data.xlsx" }, { t: "Shown in" }], DB.kpi.map(r => ({ cells: [`<b>${esc(r.kpi)}</b>`, num(r.value, r.value % 1 ? (/Cash-on-cash/.test(r.kpi) ? 2 : 1) : 0), esc(String(r.unit).replace("m2", "m²")), r.target != null ? num(r.target, r.target % 1 ? 1 : 0) : "", esc(r.formula), plain(r.source), esc(WHERE[r.kpi] || "this table")] })))}
     <p class="src">The charts and lists are drawn from the unit, lease, booking and room sheets.</p></div>
+    <div class="block"><h3>KPIs per user group: one definition, one owner</h3>
+    ${table([{ t: "User group" }, { t: "KPI" }, { t: "Formula" }, { t: "Source" }, { t: "Rhythm" }, { t: "Target" }], RK.map(r => ({ cells: [esc(r.owner || r.role), `<b>${esc(r.kpi)}</b>`, esc(r.formula || ""), esc(r.source), esc(r.rhythm), r.target != null ? `${num(r.target, r.target % 1 ? 1 : 0)} · ${esc(r.target_basis || "owner goal")}` : "monitor"] })))}
+    <p class="src">Sheet role_kpi, built in notebook 03. The cockpit reads it and calculates nothing on its own.</p></div>
     <div class="block"><h3>The sheets in data.xlsx</h3>
     ${table([{ t: "Sheet" }, { t: "Rows", n: 1 }, { t: "What it holds" }, { t: "Comes from" }, { t: "Ring" }], info.map(r => ({ cells: [`<b>${esc(r.sheet)}</b>`, num(DB[r.sheet].length), plain(r.content), esc(SRC[r.sheet] || ""), r.ring ? esc(String(r.ring).replace(".0", "")) : ""] })))}
     <p class="src">Ring 1 = from the building model (IFC). Ring 2 = linked through the unit key (rents, leases, bookings, costs). Ring 3 = market data.</p></div>
