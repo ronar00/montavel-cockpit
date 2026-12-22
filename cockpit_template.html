@@ -44,7 +44,7 @@
   .goals .sub { display:block; font-size:12.5px; color:var(--mute); }
   .st { display:inline-flex; align-items:center; gap:7px; font-size:13.5px; font-weight:600; white-space:nowrap; }
   .st::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--c); }
-  .st.ok { --c:var(--navy); } .st.gap { --c:var(--orange); color:var(--amber); }
+  .st.ok { --c:var(--ok); color:var(--ok); } .st.gap { --c:var(--orange); color:var(--amber); }
   /* the two buildings */
   .bcards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; }
   .bcard { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
@@ -113,6 +113,25 @@
   .role table td { padding:7px 6px; font-size:13.5px; } .role td.n { white-space:nowrap; } .role .btn { margin-top:auto; }
   ul.limits { margin:6px 0 0; padding-left:20px; max-width:90ch; } ul.limits li { margin:3px 0; }
   /* family portfolio (v3) */
+  :root { --ok:#2f7d5b; }
+  #tip { position:fixed; z-index:50; pointer-events:none; background:var(--navy); color:#fff; border-radius:10px; padding:8px 12px; font-size:13px; line-height:1.45; box-shadow:0 6px 18px rgba(20,33,61,.25); max-width:280px; }
+  #tip b { display:block; font-size:13.5px; } #tip span { display:block; font-variant-numeric:tabular-nums; color:#dfe5ee; }
+  rect.hit { fill:transparent; cursor:default; } rect.hit:hover { fill:rgba(20,33,61,.06); }
+  .sbar i { cursor:default; } .sbar i:hover { filter:brightness(1.12); }
+  .hseg { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+  .hseg button { font:inherit; font-size:13.5px; font-weight:600; display:inline-flex; gap:8px; align-items:baseline; min-height:38px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:background .15s, color .15s; }
+  .hseg button b { font-variant-numeric:tabular-nums; color:var(--navy); }
+  .hseg button:hover { border-color:var(--navy); }
+  .hseg button[aria-pressed=true] { background:var(--navy); border-color:var(--navy); color:#fff; } .hseg button[aria-pressed=true] b { color:#fff; }
+  .yt { position:relative; height:74px; margin:26px 0 4px; }
+  .yt .zones { position:absolute; left:0; right:0; top:0; height:30px; display:flex; border-radius:10px; overflow:hidden; }
+  .yt .zones i:first-child { background:#f8e3cf; } .yt .zones i:last-child { flex:1; background:#d9eee2; }
+  .yt .fill { position:absolute; left:0; top:0; height:30px; border-radius:10px; transition:width .5s cubic-bezier(.2,.8,.2,1), background .3s; min-width:64px; }
+  .yt .fill span { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#fff; font-weight:700; font-size:14px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .yt .g { position:absolute; top:-8px; height:46px; border-left:2px dashed var(--navy); }
+  .yt .g b { position:absolute; top:-20px; left:-40px; width:80px; text-align:center; font-size:12.5px; white-space:nowrap; color:var(--navy); }
+  .yt .ticks span { position:absolute; top:40px; transform:translateX(-50%); font-size:11.5px; color:var(--mute); }
+  #heroSay { min-height:1.4em; }
   #v-family .why { margin:0 0 16px; padding:0 0 0 14px; border-left:3px solid var(--orange); background:none; color:var(--mute); font-size:15px; font-style:italic; max-width:80ch; }
   .hero { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,7fr); gap:20px 44px; align-items:center; padding:24px 28px 20px; border-radius:16px; background:var(--soft); }
   .hero p { margin:0; }
@@ -157,7 +176,7 @@
   .result p { margin:0; } .result .big { font-size:48px; }
   dl.mini { display:grid; grid-template-columns:minmax(0,1fr) auto; margin:4px 0 0; font-size:14px; }
   dl.mini dt, dl.mini dd { margin:0; padding:6px 0; border-top:1px solid var(--line); } dl.mini dd { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
-  @media (prefers-reduced-motion: reduce) { .track .rail i, .chip span { transition:none; } }
+  @media (prefers-reduced-motion: reduce) { .yt .fill, .chip span, .hseg button { transition:none; } }
   @media (max-width:900px) { .hero, .acards { grid-template-columns:minmax(0,1fr); } .big { font-size:48px; } .result { position:static; } }
   @media (max-width:560px) { .srow { grid-template-columns:96px minmax(0,1fr) 40px; } .hero { padding:18px; } }
   @media (max-width:900px) { .levers, .roles { grid-template-columns:minmax(0,1fr); } }
@@ -200,6 +219,7 @@
   </section>
   <section class="view" id="v-data"></section>
 </div>
+<div id="tip" role="tooltip" hidden></div>
 <dialog id="zoom"><img id="zoomImg" alt=""></dialog>
 
 <script type="application/json" id="db">{{DB}}</script>
@@ -263,6 +283,9 @@ function vbars(cats, series, o = {}) {
     series.forEach(se => { const v = se.values[i]; if (!v) { return; } const col = o.colors ? o.colors[i] : se.color;
       s += `<rect x="${L + i * bw + bw * .1}" y="${y(acc + v)}" width="${bw * .8}" height="${v / top * h}" fill="${fillOf(col)}"><title>${esc(c)} · ${esc(se.name)}: ${num(v)}</title></rect>`; acc += v; });
     if (o.labels) s += `<text x="${L + i * bw + bw / 2}" y="${y(acc) - 4}" text-anchor="middle" fill="#333">${num(acc)}</text>`;
+    const f = o.fmt || (v => num(v)), lines = series.filter(se => se.values[i]).map(se => `${se.name}: ${f(se.values[i])}`);
+    if (series.length > 1) lines.push(`total: ${f(acc)}`);
+    s += `<rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${h}" data-tip="${esc([o.tipTitle ? o.tipTitle(c) : c, ...lines].join("|"))}"/>`;
     s += `<text x="${L + i * bw + bw / 2}" y="${T + h + 16}" text-anchor="middle" fill="#333">${esc(c)}</text>`; });
   s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${T + h}" stroke="#333"/><line x1="${L}" x2="${W - R}" y1="${T + h}" y2="${T + h}" stroke="#333"/>`;
   if (o.xlabel) s += `<text x="${L + w / 2}" y="${H - 6}" text-anchor="middle" fill="#333">${esc(o.xlabel)}</text>`;
@@ -314,18 +337,25 @@ function family() {
 
   // the yield track: today, goal, and where the chalet scenarios land
   const lo = 2.5, hi = 4.25, X = v => `${(Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * 100}%`;
-  const track = (now, live) => `<div class="track" aria-hidden="true">
-      <div class="rail"><i style="width:${X(now)}"></i>${live != null ? `<i class="live" style="width:${X(live)}"></i>` : ""}</div>
-      <span class="goal" style="left:${X(COC_GOAL)}"><b>goal ${num(COC_GOAL, 1)} %</b></span>
-      ${live == null ? sc.map(r => `<span class="pin" style="left:${X(r.cash_on_cash_pct)}" title="${esc(r.scenario)}">${pct(r.cash_on_cash_pct, 2)}<small>${esc(caseOf(r))}</small></span>`).join("") : ""}
-      <div class="ticks">${[2.5, 3, 4].map(v => `<span style="left:${X(v)}">${num(v, 1)} %</span>`).join("")}</div></div>`;
+  // the yield bar: red-orange zone below the goal, green zone above it, the bar takes the colour of where it lands
+  const zc = v => v >= COC_GOAL ? "var(--ok)" : "var(--orange)";
+  const ybar = (id, v) => `<div class="yt" id="${id}">
+      <div class="zones"><i style="width:${X(COC_GOAL)}"></i><i></i></div>
+      <div class="fill" style="width:${X(v)};background:${zc(v)}"><span>${pct(v, 2)}</span></div>
+      <span class="g" style="left:${X(COC_GOAL)}"><b>goal ${num(COC_GOAL, 1)} %</b></span>
+      <div class="ticks">${[2.5, 3, 4].map(x => `<span style="left:${X(x)}">${num(x, 1)} %</span>`).join("")}</div></div>`;
+  const setBar = (el, v) => { const f = el.querySelector(".fill"); f.style.width = X(v); f.style.background = zc(v); f.querySelector("span").textContent = pct(v, 2); };
+  const SCN = [{ k: "today", label: "Today", r: t.P }, ...sc.map(r => ({ k: caseOf(r), label: `Chalets filled, ${caseOf(r)}`, r }))];
+  const scSay = o => o.k === "today" ? `Shoulder season ${pct(CI.find(r => r.season === "shoulder").occ_today * 100, 0)} booked, low season ${pct(CI.find(r => r.season === "low").occ_today * 100, 0)}.`
+    : `+${money((LEV["chalet_" + o.k] || {}).income_delta_chf_year || 0)} chalet income a year. ${gapTxt(o.r.cash_on_cash_pct).replace(/^./, c => c.toUpperCase())}.`;
 
   let h = `<p class="why">«${esc(WHY)}»</p>
     <section class="hero">
       <div><p class="ask">Cash-on-cash yield · office + 6 chalets</p>
         <p class="big">${pct(t.P.cash_on_cash_pct, 2)}</p>
         <p>${status(t.P.cash_on_cash_pct >= COC_GOAL ? "ok" : "gap", gapTxt(t.P.cash_on_cash_pct))}</p></div>
-      <div><p class="ask">Filling the chalets' quiet seasons closes the gap</p>${track(t.P.cash_on_cash_pct)}</div>
+      <div><div class="hseg" role="group" aria-label="Scenario">${SCN.map((o, i) => `<button type="button" data-sc="${i}" aria-pressed="${i === 0}">${esc(o.label)}<b>${pct(o.r.cash_on_cash_pct, 2)}</b></button>`).join("")}</div>
+        ${ybar("heroBar", t.P.cash_on_cash_pct)}<p class="cap" id="heroSay">${esc(scSay(SCN[0]))}</p></div>
     </section>`;
 
   // two assets, one result
@@ -338,7 +368,7 @@ function family() {
   h += `<section class="block"><h3>Two assets, one result</h3>
     <div class="acards">${card("SG", "office_poster")}${card("GS", "chalet_poster")}${card("P")}</div>
     <div class="shares"><p class="ask">The chalets hold ${pct(sh("equity_chf"), 0)} of the family's money and bring ${pct(sh("cash_flow_chf_year"), 0)} of its cash</p>
-      ${shares.map(([k, f]) => `<div class="srow"><span>${k}</span><div class="sbar"><i style="width:${100 - sh(f)}%;background:${GREY}" title="office ${pct(100 - sh(f), 0)}"></i><i style="width:${sh(f)}%;background:${NAVY}" title="chalets ${pct(sh(f), 0)}"></i></div><b>${pct(sh(f), 0)}</b></div>`).join("")}
+      ${shares.map(([k, f]) => `<div class="srow"><span>${k}</span><div class="sbar"><i style="width:${100 - sh(f)}%;background:${GREY}" data-tip="${esc(`${k}|office: ${mCHF(t.SG[f])} · ${pct(100 - sh(f), 0)}`)}"></i><i style="width:${sh(f)}%;background:${NAVY}" data-tip="${esc(`${k}|chalets: ${mCHF(t.GS[f])} · ${pct(sh(f), 0)}`)}"></i></div><b>${pct(sh(f), 0)}</b></div>`).join("")}
       <div class="legend"><span style="--c:${GREY}">office</span><span style="--c:${NAVY}">chalets</span></div></div>
     <details class="more"><summary>All figures</summary>${table([{ t: "" }, { t: ASSET.SG, n: 1 }, { t: ASSET.GS, n: 1 }, { t: "Together", n: 1 }],
       [["Income a year", "income_chf_year", mCHF], ["Operating costs", "opex_chf_year", mCHF], ["Net operating income", "noi_chf_year", mCHF], ["Value (purchase price)", "value_chf", mCHF], ["NOI yield", "noi_yield_pct", x => pct(x, 2)],
@@ -354,7 +384,7 @@ function family() {
   const top5 = sum([...chaletM].sort((x, y) => y - x).slice(0, 5)) / sum(chaletM);
   h += `<section class="block"><h3>The office pays every month. The chalets pay in winter and summer.</h3>
     <div class="legend"><span style="--c:${GREY}">office rent</span><span style="--c:${NAVY}">chalet bookings</span></div>
-    <div class="grid2 g32"><div>${vbars(months.map(mName), [{ name: "office rent", color: GREY, values: officeM.map(x => x / 1e3) }, { name: "chalet bookings", color: NAVY, values: chaletM.map(x => x / 1e3) }], { ylabel: "CHF thousand a month", h: 280, aria: "Income per month: office rent and chalet bookings" })}</div>
+    <div class="grid2 g32"><div>${vbars(months.map(mName), [{ name: "office rent", color: GREY, values: officeM.map(x => x / 1e3) }, { name: "chalet bookings", color: NAVY, values: chaletM.map(x => x / 1e3) }], { ylabel: "CHF thousand a month", h: 280, fmt: v => `CHF ${num(v)}k`, aria: "Income per month: office rent and chalet bookings" })}</div>
       <div class="pair"><p><b>${officeAhead} of ${months.length}</b>months the office brings in more than the chalets</p><p><b>${pct(top5 * 100, 0)}</b>of the chalet income comes in the best five months</p></div></div></section>`;
 
   // levers
@@ -387,10 +417,17 @@ function family() {
     out.innerHTML = `<p class="ask">With your levers</p>
       <p class="big">${pct(coc, 2)}${d ? `<small>${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2)}</small>` : ""}</p>
       <p>${status(coc >= COC_GOAL ? "ok" : "gap", gapTxt(coc))}</p>
-      ${track(t.P.cash_on_cash_pct, coc)}
+      ${ybar("liveBar", coc)}
       <dl class="mini"><dt>Cash to the family</dt><dd>${mCHF(cf)}</dd><dt>Cash-on-cash, office</dt><dd>${pct(s.cf / t.SG.equity_chf * 100, 2)}</dd><dt>Cash-on-cash, chalets</dt><dd>${pct(g.cf / t.GS.equity_chf * 100, 2)}</dd></dl>`;
   };
   form.addEventListener("input", calc); calc();
+  $("v-family").querySelectorAll("[data-sc]").forEach(b => b.addEventListener("click", () => {
+    const o = SCN[+b.dataset.sc];
+    $("v-family").querySelectorAll("[data-sc]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    setBar($("heroBar"), o.r.cash_on_cash_pct); $("heroSay").textContent = scSay(o);
+    const v = o.k === "today" ? 0 : (LEV["chalet_" + o.k] || {}).income_delta_chf_year;
+    const r = form.querySelector(`input[name=chalet][value="${v}"]`); if (r) { r.checked = true; calc(); }
+  }));
 }
 
 // ---------- WHO USES IT: one cockpit, three users ----------
@@ -635,6 +672,17 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]"); if (g) openUnit(g.dataset.go);
 });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("tr.go")) openUnit(e.target.dataset.go); });
+// one tooltip for every chart: hover a bar to see its numbers
+const tip = $("tip");
+document.addEventListener("mousemove", e => {
+  const el = e.target.closest && e.target.closest("[data-tip]");
+  if (!el) { tip.hidden = true; return; }
+  const [head, ...rows] = el.dataset.tip.split("|");
+  tip.innerHTML = `<b>${esc(head)}</b>${rows.map(r => `<span>${esc(r)}</span>`).join("")}`; tip.hidden = false;
+  const w = tip.offsetWidth, x = e.clientX + 14 + w > innerWidth ? e.clientX - w - 14 : e.clientX + 14;
+  tip.style.left = `${x}px`; tip.style.top = `${e.clientY + 14}px`;
+});
+document.addEventListener("mouseleave", () => tip.hidden = true);
 $("cap").textContent = `Data as of ${date(dataTo)} · every number comes from data.xlsx`;
 family(); roles(); portfolio(); dataView(); show("family");
 </script>
