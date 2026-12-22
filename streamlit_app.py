@@ -6,6 +6,7 @@ The pictures, videos and the 3D viewer come from the folder assets.
 """
 import base64
 import datetime as dt
+import hashlib
 import json
 from pathlib import Path
 
@@ -33,8 +34,8 @@ def data_uri(name, mime):
 
 
 @st.cache_data(show_spinner="Reading data.xlsx and building the cockpit")
-def cockpit_page(data_changed):
-    """The whole cockpit as one HTML page. Built again whenever data.xlsx changes."""
+def cockpit_page(version):
+    """The whole cockpit as one HTML page. Built again whenever data.xlsx or the page template changes."""
     # every sheet of data.xlsx becomes a list of rows, dates as text, empty cells as null
     sheets = pd.read_excel(DATA, sheet_name=None)
     db = {name: json.loads(table.to_json(orient="records", date_format="iso")) for name, table in sheets.items()}
@@ -58,7 +59,8 @@ st.markdown("""<style>
   [data-testid="stMainBlockContainer"] { padding: 0; max-width: 100%; }
   iframe[data-testid="stIFrame"] { position: fixed; top: 0; left: 0; width: 100vw !important; height: 100vh !important; border: 0; z-index: 10; background: #ffffff; }
 </style>""", unsafe_allow_html=True)
-page = cockpit_page(DATA.stat().st_mtime)
+version = hashlib.md5(DATA.read_bytes() + (HERE / "cockpit_template.html").read_bytes()).hexdigest()   # new data or new page -> new build
+page = cockpit_page(version)
 if hasattr(st, "iframe"):      # newer Streamlit: st.iframe replaces components.html
     st.iframe(page, height=900)
 else:
