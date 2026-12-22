@@ -112,6 +112,54 @@
   .role h3 { margin:0; } .role .q { font-size:17px; font-weight:600; color:var(--navy); margin:0; }
   .role table td { padding:7px 6px; font-size:13.5px; } .role td.n { white-space:nowrap; } .role .btn { margin-top:auto; }
   ul.limits { margin:6px 0 0; padding-left:20px; max-width:90ch; } ul.limits li { margin:3px 0; }
+  /* family portfolio (v3) */
+  #v-family .why { margin:0 0 16px; padding:0 0 0 14px; border-left:3px solid var(--orange); background:none; color:var(--mute); font-size:15px; font-style:italic; max-width:80ch; }
+  .hero { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,7fr); gap:20px 44px; align-items:center; padding:24px 28px 20px; border-radius:16px; background:var(--soft); }
+  .hero p { margin:0; }
+  .big { font-size:60px; line-height:1; font-weight:700; color:var(--navy); letter-spacing:-.025em; font-variant-numeric:tabular-nums; margin:6px 0 10px !important; }
+  .big small { font-size:18px; font-weight:600; color:var(--mute); letter-spacing:0; margin-left:10px; vertical-align:middle; }
+  .track { position:relative; height:96px; margin-top:6px; }
+  .track .rail { position:absolute; left:0; right:0; top:44px; height:14px; border-radius:7px; background:#e3e7ee; overflow:hidden; }
+  .track .rail i { position:absolute; left:0; top:0; bottom:0; background:var(--grey); border-radius:7px; transition:width .35s ease; }
+  .track .rail i.live { background:var(--navy); }
+  .track .rail i:first-child { background:#9aa7ba; }
+  .track .goal { position:absolute; top:36px; height:30px; border-left:2px dashed var(--ink); }
+  .track .goal b { position:absolute; top:30px; left:-40px; width:80px; text-align:center; font-size:12.5px; white-space:nowrap; }
+  .track .pin { position:absolute; top:0; transform:translateX(-50%); font-size:13px; font-weight:700; color:var(--navy); text-align:center; white-space:nowrap; }
+  .track .pin small { display:block; font-weight:500; color:var(--mute); font-size:11.5px; }
+  .track .pin::after { content:""; display:block; width:2px; height:20px; background:var(--navy); margin:3px auto 0; }
+  .track .ticks span { position:absolute; top:66px; transform:translateX(-50%); font-size:11.5px; color:var(--mute); }
+  .acards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+  .acard { border:1px solid var(--line); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .acard img { width:100%; aspect-ratio:16/7; object-fit:cover; display:block; }
+  .acard .in { padding:14px 18px 16px; display:flex; flex-direction:column; flex:1; }
+  .acard dl { margin:6px 0 0; display:grid; grid-template-columns:minmax(0,1fr) auto; font-size:14px; }
+  .acard dt, .acard dd { margin:0; padding:5px 0; border-bottom:1px solid var(--line); } .acard dd { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+  .acard .coc { margin:auto 0 0; padding-top:12px; font-size:30px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+  .acard .coc small { font-size:12.5px; font-weight:600; color:var(--mute); margin-left:8px; }
+  .acard.sum { background:var(--navy); border-color:var(--navy); color:#fff; justify-content:flex-end; }
+  .acard.sum dt, .acard.sum dd { border-color:rgba(255,255,255,.18); } .acard.sum .coc, .acard.sum .coc small { color:#fff; }
+  .shares { margin-top:22px; max-width:760px; }
+  .srow { display:grid; grid-template-columns:150px minmax(0,1fr) 48px; gap:12px; align-items:center; margin:7px 0; font-size:14px; }
+  .sbar { display:flex; height:16px; border-radius:8px; overflow:hidden; } .srow b { text-align:right; font-variant-numeric:tabular-nums; }
+  .pair { display:flex; flex-direction:column; gap:22px; padding-top:30px; } .pair p { margin:0; color:var(--mute); font-size:14px; max-width:26ch; }
+  .pair b { display:block; font-size:40px; line-height:1.05; color:var(--navy); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .lrows { display:flex; flex-direction:column; gap:16px; }
+  .lrow p { margin:0 0 7px; font-weight:600; } .lrow p b { color:var(--navy); margin-left:6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { position:relative; cursor:pointer; }
+  .chip input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .chip span { display:inline-flex; align-items:baseline; gap:7px; min-height:40px; padding:9px 15px; border:1px solid var(--line); border-radius:999px; font-size:14px; font-weight:600; background:#fff; transition:background .15s, color .15s; }
+  .chip span small { font-size:12px; font-weight:600; color:var(--mute); }
+  .chip input:checked + span { background:var(--navy); border-color:var(--navy); color:#fff; } .chip input:checked + span small { color:#C9D3E2; }
+  .chip input:focus-visible + span { outline:2px solid var(--orange); outline-offset:2px; }
+  .result { position:sticky; top:16px; background:var(--soft); border:0; border-radius:16px; padding:20px 22px; }
+  .result p { margin:0; } .result .big { font-size:48px; }
+  dl.mini { display:grid; grid-template-columns:minmax(0,1fr) auto; margin:4px 0 0; font-size:14px; }
+  dl.mini dt, dl.mini dd { margin:0; padding:6px 0; border-top:1px solid var(--line); } dl.mini dd { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .track .rail i, .chip span { transition:none; } }
+  @media (max-width:900px) { .hero, .acards { grid-template-columns:minmax(0,1fr); } .big { font-size:48px; } .result { position:static; } }
+  @media (max-width:560px) { .srow { grid-template-columns:96px minmax(0,1fr) 40px; } .hero { padding:18px; } }
   @media (max-width:900px) { .levers, .roles { grid-template-columns:minmax(0,1fr); } }
   @media (max-width:900px) { .grid2, .g32, .g23, .bcards { grid-template-columns:minmax(0,1fr); } .flow { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:560px) { .pf th:last-child, .pf td:last-child { display:none; } .pf td.n { white-space:nowrap; font-size:12.5px; }
@@ -260,27 +308,42 @@ const tag = (text, cls = "") => `<span class="tag ${cls}">${esc(text)}</span>`;
 function family() {
   const t = { SG: pfRow("today", "SG"), GS: pfRow("today", "GS"), P: pfRow("today", "Portfolio") };
   if (!t.P) { $("v-family").innerHTML = `<p class="say">The sheet "portfolio" is missing in data.xlsx. Run the notebooks 01 → 04 again.</p>`; return; }
-  const reach = PF.find(r => r.building === "Portfolio" && r.scenario !== "today" && r.cash_on_cash_pct >= COC_GOAL);
-  const below = COC_GOAL - t.P.cash_on_cash_pct;
-  let h = `<div class="why"><b>Our why</b>«${esc(WHY)}»</div>
-    <h2>Together the two assets earn ${pct(t.P.cash_on_cash_pct, 2)} on the family's money, ${below > 0 ? `${below.toFixed(2)} points below the ${num(COC_GOAL, 1)} % goal` : `above the ${num(COC_GOAL, 1)} % goal`}</h2>
-    ${reach ? `<p class="say">Filling the chalets' quiet seasons lifts it to ${pct(reach.cash_on_cash_pct, 2)}, without selling a chalet.</p>` : ""}`;
+  const sc = PF.filter(r => r.building === "Portfolio" && r.scenario !== "today");
+  const caseOf = r => r.scenario.replace("chalets stabilised · ", "");
+  const gapTxt = c => c >= COC_GOAL ? `${(c - COC_GOAL).toFixed(2)} points above the ${num(COC_GOAL, 1)} % goal` : `${(COC_GOAL - c).toFixed(2)} points below the ${num(COC_GOAL, 1)} % goal`;
 
-  // the two assets and the portfolio side by side; how each line is calculated sits in the tooltip
-  const cols = ["SG", "GS", "P"], v = f => cols.map(c => f(t[c], c));
-  const rowsP = [
-    ["Income per year", v(r => mCHF(r.income_chf_year)), "office: contract rents · chalets: booked weeks"],
-    ["Operating costs", v((r, c) => `${mCHF(r.opex_chf_year)}${c !== "P" ? `<small> ${pct(r.opex_pct * 100, 0)}</small>` : ""}`), "income × cost rate"],
-    ["Net operating income", v(r => mCHF(r.noi_chf_year)), "income − operating costs", 1],
-    ["Value", v(r => mCHF(r.value_chf)), "purchase price"],
-    ["NOI yield", v(r => pct(r.noi_yield_pct, 2)), "NOI ÷ value, blended for both assets"],
-    ["Cash flow to the family", v(r => mCHF(r.cash_flow_chf_year)), "NOI − mortgage interest", 1],
-    ["Family equity", v(r => mCHF(r.equity_chf)), "value − mortgage"],
-    ["Cash-on-cash yield", v(r => pct(r.cash_on_cash_pct, 2)), `cash flow ÷ equity · goal ${num(COC_GOAL, 1)} %`, 1],
-  ];
-  h += `<div class="block"><div class="tw pf"><table><thead><tr><th></th><th class="n">${ASSET.SG}</th><th class="n">${ASSET.GS}</th><th class="n tot">${ASSET.Portfolio}</th></tr></thead><tbody>
-    ${rowsP.map(([k, vals, how, key]) => `<tr${key ? ' class="key"' : ""} title="${esc(how)}"><td>${esc(k)}</td>${vals.map((x, i) => `<td class="n${i === 2 ? " tot" : ""}">${x}</td>`).join("")}</tr>`).join("")}
-    </tbody></table></div></div>`;
+  // the yield track: today, goal, and where the chalet scenarios land
+  const lo = 2.5, hi = 4.25, X = v => `${(Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo) * 100}%`;
+  const track = (now, live) => `<div class="track" aria-hidden="true">
+      <div class="rail"><i style="width:${X(now)}"></i>${live != null ? `<i class="live" style="width:${X(live)}"></i>` : ""}</div>
+      <span class="goal" style="left:${X(COC_GOAL)}"><b>goal ${num(COC_GOAL, 1)} %</b></span>
+      ${live == null ? sc.map(r => `<span class="pin" style="left:${X(r.cash_on_cash_pct)}" title="${esc(r.scenario)}">${pct(r.cash_on_cash_pct, 2)}<small>${esc(caseOf(r))}</small></span>`).join("") : ""}
+      <div class="ticks">${[2.5, 3, 4].map(v => `<span style="left:${X(v)}">${num(v, 1)} %</span>`).join("")}</div></div>`;
+
+  let h = `<p class="why">«${esc(WHY)}»</p>
+    <section class="hero">
+      <div><p class="ask">Cash-on-cash yield · office + 6 chalets</p>
+        <p class="big">${pct(t.P.cash_on_cash_pct, 2)}</p>
+        <p>${status(t.P.cash_on_cash_pct >= COC_GOAL ? "ok" : "gap", gapTxt(t.P.cash_on_cash_pct))}</p></div>
+      <div><p class="ask">Filling the chalets' quiet seasons closes the gap</p>${track(t.P.cash_on_cash_pct)}</div>
+    </section>`;
+
+  // two assets, one result
+  const card = (c, img) => { const r = t[c];
+    return `<article class="acard${c === "P" ? " sum" : ""}">${img ? `<img src="${esc(A[img])}" alt="">` : ""}<div class="in"><h3>${esc(ASSET[c === "P" ? "Portfolio" : c])}</h3>
+      <dl>${[["Income a year", mCHF(r.income_chf_year)], ["Net operating income", mCHF(r.noi_chf_year)], ["Cash to the family", mCHF(r.cash_flow_chf_year)], ["Family equity", mCHF(r.equity_chf)]].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+      <p class="coc">${pct(r.cash_on_cash_pct, 2)}<small>cash-on-cash</small></p></div></article>`; };
+  const shares = [["Value", "value_chf"], ["Family equity", "equity_chf"], ["Income", "income_chf_year"], ["Cash to the family", "cash_flow_chf_year"]];
+  const sh = f => t.GS[f] / t.P[f] * 100;
+  h += `<section class="block"><h3>Two assets, one result</h3>
+    <div class="acards">${card("SG", "office_poster")}${card("GS", "chalet_poster")}${card("P")}</div>
+    <div class="shares"><p class="ask">The chalets hold ${pct(sh("equity_chf"), 0)} of the family's money and bring ${pct(sh("cash_flow_chf_year"), 0)} of its cash</p>
+      ${shares.map(([k, f]) => `<div class="srow"><span>${k}</span><div class="sbar"><i style="width:${100 - sh(f)}%;background:${GREY}" title="office ${pct(100 - sh(f), 0)}"></i><i style="width:${sh(f)}%;background:${NAVY}" title="chalets ${pct(sh(f), 0)}"></i></div><b>${pct(sh(f), 0)}</b></div>`).join("")}
+      <div class="legend"><span style="--c:${GREY}">office</span><span style="--c:${NAVY}">chalets</span></div></div>
+    <details class="more"><summary>All figures</summary>${table([{ t: "" }, { t: ASSET.SG, n: 1 }, { t: ASSET.GS, n: 1 }, { t: "Together", n: 1 }],
+      [["Income a year", "income_chf_year", mCHF], ["Operating costs", "opex_chf_year", mCHF], ["Net operating income", "noi_chf_year", mCHF], ["Value (purchase price)", "value_chf", mCHF], ["NOI yield", "noi_yield_pct", x => pct(x, 2)],
+       ["Mortgage interest", "interest_chf_year", mCHF], ["Cash to the family", "cash_flow_chf_year", mCHF], ["Family equity", "equity_chf", mCHF], ["Cash-on-cash yield", "cash_on_cash_pct", x => pct(x, 2)]]
+      .map(([k, f, fm]) => ({ cells: [k, fm(t.SG[f]), fm(t.GS[f]), `<b>${fm(t.P[f])}</b>`] })))}</details></section>`;
 
   // steady office, seasonal chalets
   const months = [...new Set(booking.map(b => String(b.week_start).slice(0, 7)))].sort();
@@ -288,59 +351,44 @@ function family() {
   const officeM = months.map(() => t.SG.income_chf_year / 12);
   const chaletM = months.map(m => sum(booking.filter(b => b.status === "booked" && String(b.week_start).slice(0, 7) === m), b => b.rent_chf_week));
   const officeAhead = months.filter((_, i) => officeM[i] > chaletM[i]).length;
-  h += `<div class="block"><h3>The office pays every month, the chalets in winter and summer</h3>
-    <div class="grid2 g32"><div>
-      <div class="legend"><span style="--c:${GREY}">office rent</span><span style="--c:${NAVY}">chalet bookings</span></div>
-      ${vbars(months.map(mName), [{ name: "office rent", color: GREY, values: officeM.map(x => x / 1e3) }, { name: "chalet bookings", color: NAVY, values: chaletM.map(x => x / 1e3) }], { ylabel: "CHF thousand per month", h: 280, aria: "Income per month: office rent and chalet bookings" })}</div>
-    <div>${facts([
-      ["Months the office earns more", `${officeAhead} of ${months.length}`],
-      ["Office share of income", pct(t.SG.income_chf_year / t.P.income_chf_year * 100, 0)],
-      ["Chalet share of income", pct(t.GS.income_chf_year / t.P.income_chf_year * 100, 0)]])}</div></div></div>`;
+  const top5 = sum([...chaletM].sort((x, y) => y - x).slice(0, 5)) / sum(chaletM);
+  h += `<section class="block"><h3>The office pays every month. The chalets pay in winter and summer.</h3>
+    <div class="legend"><span style="--c:${GREY}">office rent</span><span style="--c:${NAVY}">chalet bookings</span></div>
+    <div class="grid2 g32"><div>${vbars(months.map(mName), [{ name: "office rent", color: GREY, values: officeM.map(x => x / 1e3) }, { name: "chalet bookings", color: NAVY, values: chaletM.map(x => x / 1e3) }], { ylabel: "CHF thousand a month", h: 280, aria: "Income per month: office rent and chalet bookings" })}</div>
+      <div class="pair"><p><b>${officeAhead} of ${months.length}</b>months the office brings in more than the chalets</p><p><b>${pct(top5 * 100, 0)}</b>of the chalet income comes in the best five months</p></div></div></section>`;
 
-  // what happens if we pull a lever
-  const opt = (name, id, text, checked) => { const d = id ? (LEV[id] ? LEV[id].income_delta_chf_year : 0) : 0;
-    return `<label title="${esc(id && LEV[id] ? LEV[id].how : "")}"><input type="radio" name="${name}" value="${d}"${checked ? " checked" : ""}><span>${esc(text)}${d ? ` <b>${d > 0 ? "+" : "−"}${money(Math.abs(d))}</b>` : ""}</span></label>`; };
-  h += `<div class="block"><h3>Pull a lever ${tag("scenario")}</h3>
-    <div class="levers"><div id="leverForm">
-      <fieldset><legend>6 office leases ending in 12 months</legend>
-        ${opt("relet", null, "Renew at today's rent", true)}${opt("relet", "office_relet", "Re-let at market rent")}${opt("relet", "office_lose", "Tenants leave")}</fieldset>
-      <fieldset><legend>Empty offices</legend>
-        ${opt("fill", null, "Stay empty", true)}${opt("fill", "office_goal", "Let up to the 90 % goal")}${opt("fill", "office_full", "Let all")}</fieldset>
-      <fieldset><legend>Chalets in the quiet seasons</legend>
-        ${opt("chalet", null, "Booked as today", true)}${opt("chalet", "chalet_conservative", "Fill them, conservative")}${opt("chalet", "chalet_base", "Fill them, base case")}</fieldset>
-      <fieldset><legend>Chalet weekly prices <b id="rateOut">+0 %</b></legend>
-        <input type="range" id="rate" min="0" max="10" step="1" value="0" aria-label="Raise chalet weekly prices, in percent"></fieldset>
+  // levers
+  const chip = (name, id, text, on) => { const d = id ? (LEV[id] ? LEV[id].income_delta_chf_year : 0) : 0;
+    return `<label class="chip" title="${esc(id && LEV[id] ? LEV[id].how : "as today")}"><input type="radio" name="${name}" value="${d}"${on ? " checked" : ""}><span>${esc(text)}${d ? `<small>${d > 0 ? "+" : "−"}CHF ${num(Math.abs(d) / 1e3)}k</small>` : ""}</span></label>`; };
+  h += `<section class="block"><h3>Pull a lever ${tag("scenario")}</h3>
+    <div class="levers"><div id="leverForm" class="lrows">
+      <div class="lrow"><p>6 office leases end within 12 months</p><div class="chips">${chip("relet", null, "Renew", true)}${chip("relet", "office_relet", "Re-let at market")}${chip("relet", "office_lose", "Tenants leave")}</div></div>
+      <div class="lrow"><p>Empty offices</p><div class="chips">${chip("fill", null, "Stay empty", true)}${chip("fill", "office_goal", "Let to 90 %")}${chip("fill", "office_full", "Let all")}</div></div>
+      <div class="lrow"><p>Chalets in shoulder and low season</p><div class="chips">${chip("chalet", null, "As today", true)}${chip("chalet", "chalet_conservative", "Fill, conservative")}${chip("chalet", "chalet_base", "Fill, base case")}</div></div>
+      <div class="lrow"><p>Chalet weekly prices <b id="rateOut">+0 %</b></p><input type="range" id="rate" min="0" max="10" step="1" value="0" aria-label="Raise chalet weekly prices, in percent"></div>
     </div><div class="result" id="leverOut" aria-live="polite"></div></div>
-    <p class="src">Costs follow income at each asset's cost rate. Interest and equity stay the same.</p></div>
+    <p class="src">Costs follow income at each asset's cost rate. Interest and equity stay the same.</p></section>
     <details class="more"><summary>What is measured, assumed or missing</summary>
       <ul class="limits">
         <li>${tag("measured", "m")} Rooms and areas from our IFC models, market rents, UBS prices.</li>
-        <li>${tag("scenario")} Quiet-season occupancy targets per season, flat prices, 24 family weeks held back. Two low-season prices estimated.</li>
+        <li>${tag("scenario")} Target occupancy per season, flat prices, 24 family weeks held back. Two low-season prices are estimated.</li>
         <li>${tag("not in our data", "x")} Maintenance tickets, energy use, the board's sale register.</li>
       </ul></details>`;
   $("v-family").innerHTML = h;
 
-  // the lever arithmetic: the same formulas as notebook 03, applied to the picked levers
   const form = $("leverForm"), out = $("leverOut");
   const calc = () => {
     const pick = n => +form.querySelector(`input[name=${n}]:checked`).value, rate = +$("rate").value;
     $("rateOut").textContent = `+${rate} %`;
     const inc = { SG: t.SG.income_chf_year + pick("relet") + pick("fill"), GS: (t.GS.income_chf_year + pick("chalet")) * (1 + rate / 100) };
-    const a = c => { const noi = inc[c] * (1 - t[c].opex_pct); return { inc: inc[c], noi, cf: noi - t[c].interest_chf_year }; };
-    const s = a("SG"), g = a("GS"), P = { inc: s.inc + g.inc, cf: s.cf + g.cf };
-    const coc = P.cf / t.P.equity_chf * 100, d0 = coc - t.P.cash_on_cash_pct, d = Math.abs(d0) < 0.005 ? 0 : d0, hit = coc >= COC_GOAL;
-    const scale = Math.max(COC_GOAL, coc, t.P.cash_on_cash_pct) * 1.18, w = x => `${Math.max(0, x / scale * 100)}%`;
-    const row = (k, a0, a1, f) => `<tr><td>${k}</td><td class="n">${f(a0)}</td><td class="n"><b>${f(a1)}</b></td></tr>`;
-    out.innerHTML = `<p class="ask">Cash-on-cash yield, both assets</p>
-      <p style="font-size:30px;font-weight:700;color:var(--navy);margin:2px 0 0">${pct(coc, 2)} ${d ? `<span style="font-size:16px;color:var(--mute);font-weight:600">${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2)} points</span>` : ""}</p>
-      <p style="margin:2px 0 0">${hit ? status("ok", `goal of ${num(COC_GOAL, 1)} % reached`) : status("gap", `${(COC_GOAL - coc).toFixed(2)} points below the goal`)}</p>
-      <div class="meter" title="today ${pct(t.P.cash_on_cash_pct, 2)}"><i class="today" style="width:${w(t.P.cash_on_cash_pct)}"></i><b style="left:${w(COC_GOAL)}"></b></div>
-      <div class="meter" title="with the levers ${pct(coc, 2)}"><i style="width:${w(coc)}"></i><b style="left:${w(COC_GOAL)}"></b></div>
-      <div class="legend"><span style="--c:${GREY}">today</span><span style="--c:${NAVY}">with the levers</span><span>dashed: goal</span></div>
-      <div class="tw" style="margin-top:12px"><table><thead><tr><th></th><th class="n">Today</th><th class="n">With the levers</th></tr></thead><tbody>
-        ${row("Income", t.P.income_chf_year, P.inc, mCHF)}${row("Cash flow to the family", t.P.cash_flow_chf_year, P.cf, mCHF)}
-        ${row("Cash-on-cash, office", t.SG.cash_on_cash_pct, s.cf / t.SG.equity_chf * 100, x => pct(x, 2))}${row("Cash-on-cash, chalets", t.GS.cash_on_cash_pct, g.cf / t.GS.equity_chf * 100, x => pct(x, 2))}
-      </tbody></table></div>`;
+    const a = c => { const noi = inc[c] * (1 - t[c].opex_pct); return { inc: inc[c], cf: noi - t[c].interest_chf_year }; };
+    const s = a("SG"), g = a("GS"), cf = s.cf + g.cf, coc = cf / t.P.equity_chf * 100;
+    const d0 = coc - t.P.cash_on_cash_pct, d = Math.abs(d0) < 0.005 ? 0 : d0;
+    out.innerHTML = `<p class="ask">With your levers</p>
+      <p class="big">${pct(coc, 2)}${d ? `<small>${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2)}</small>` : ""}</p>
+      <p>${status(coc >= COC_GOAL ? "ok" : "gap", gapTxt(coc))}</p>
+      ${track(t.P.cash_on_cash_pct, coc)}
+      <dl class="mini"><dt>Cash to the family</dt><dd>${mCHF(cf)}</dd><dt>Cash-on-cash, office</dt><dd>${pct(s.cf / t.SG.equity_chf * 100, 2)}</dd><dt>Cash-on-cash, chalets</dt><dd>${pct(g.cf / t.GS.equity_chf * 100, 2)}</dd></dl>`;
   };
   form.addEventListener("input", calc); calc();
 }
