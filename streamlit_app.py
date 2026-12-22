@@ -58,4 +58,8 @@ st.markdown("""<style>
   [data-testid="stMainBlockContainer"] { padding: 0; max-width: 100%; }
   iframe[data-testid="stIFrame"] { position: fixed; top: 0; left: 0; width: 100vw !important; height: 100vh !important; border: 0; z-index: 10; background: #ffffff; }
 </style>""", unsafe_allow_html=True)
-components.html(cockpit_page(DATA.stat().st_mtime), height=900, scrolling=True)
+page = cockpit_page(DATA.stat().st_mtime)
+if hasattr(st, "iframe"):      # newer Streamlit: st.iframe replaces components.html
+    st.iframe(page, height=900)
+else:
+    components.html(page, height=900, scrolling=True)
