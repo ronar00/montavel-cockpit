@@ -441,12 +441,12 @@ function roles() {
   const lab = l => !l || l === "measured" ? "" : /reported by the board/.test(l) ? tag("reported by the board", "m") : /not in our data/.test(l) ? tag(l.replace("not in our data · ", "not in our data: "), "x") : /scenario/.test(l) ? tag("scenario") : "";
   const cards = order.map(role => { const rs = RK.filter(r => r.role === role), r0 = rs[0];
     return `<article class="role"><h3>${esc(role)}</h3><p class="q">«${esc(r0.question)}»</p><p class="cap">Looks at it ${esc(r0.rhythm)}${rs.some(r => r.rhythm !== r0.rhythm) ? ", the chalets before each season" : ""}</p>
-      ${table([{ t: "KPI" }, { t: "Now", n: 1 }, { t: "Target", n: 1 }], rs.map(r => ({ cells: [`${esc(r.kpi)} ${lab(r.label)}`, fmt(r), r.target != null ? fmt({ ...r, value: r.target }) : ""] })))}
+      ${table([{ t: "KPI" }, { t: "Now", n: 1 }, { t: "Target", n: 1 }], rs.map(r => ({ cells: [`${esc(r.kpi)} ${lab(r.label)}`, fmt(r), r.target != null ? `<span data-tip="${esc(`Target|${r.target_basis || "owner goal"}`)}" style="cursor:help;border-bottom:1px dotted var(--mute)">${fmt({ ...r, value: r.target })}</span>` : (r.value != null ? `<span style="color:var(--mute);font-size:12.5px">monitor</span>` : "")] })))}
       ${(GO[role] || []).map(([a, txt]) => `<button class="btn" ${a}>${esc(txt)} →</button>`).join("")}</article>`; }).join("");
   $("v-roles").innerHTML = `<h2>One cockpit, three users: each finds their own question first</h2>
     <p class="say">The board steers the family portfolio. The asset manager works one level down, per building and unit, and decides what to let and at what price. The facility manager runs the buildings: space, cleaning, technical rooms. What we cannot measure yet stays on the list, marked, so the gap is visible instead of hidden.</p>
     <div class="roles">${cards}</div>
-    <p class="src">Source: sheet role_kpi in data.xlsx (notebook 03). ${tag("scenario")} built from assumptions · ${tag("not in our data", "x")} the system it would come from.</p>`;
+    <p class="src">Source: sheet role_kpi in data.xlsx (notebook 03). ${tag("scenario")} built from assumptions · ${tag("not in our data", "x")} the system it would come from · <b>monitor</b>: tracked, no target in the strategy · hover a target to see where it comes from.</p>`;
 }
 
 // ---------- 1 · PORTFOLIO: are we on track? ----------
